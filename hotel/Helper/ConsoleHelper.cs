@@ -71,7 +71,7 @@ static class ConsoleHelper
                 ShowVerticalOptions(options, index, details);
             }
 
-            ConsoleKey choice = Console.ReadKey(true).Key;
+            ConsoleKey choice = Console.ReadKey(true).Key; //feedbackcodereview: vanaf hier weer in methodes stoppen met een duidelijke naam die past bij de functionaliteit.
 
             if (choice == ConsoleKey.Escape)
             {
