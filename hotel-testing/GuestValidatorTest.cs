@@ -3,9 +3,9 @@ namespace HotelTesting;
 [TestClass]
 public class GuestValidatorTest
 {
-    
+
     // H1: All guest details are valid.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow("John", "Smith", "john@gmail.com", "0612345678", 25)]
     [DataRow("Emma", "Brown", "emma@hotmail.com", "0687654321", 30)]
     [DataRow("David", "Jones", "david@outlook.com", "0611223344", 40)]
@@ -20,7 +20,7 @@ public class GuestValidatorTest
     }
 
     // H2: A person who is at least 18 years old can make a reservation.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow(18)]
     [DataRow(25)]
     [DataRow(40)]
@@ -35,7 +35,7 @@ public class GuestValidatorTest
     }
 
     // H3: Valid combinations of adults and children.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow(1, 0)]
     [DataRow(2, 3)]
     [DataRow(4, 0)]
@@ -48,7 +48,7 @@ public class GuestValidatorTest
     }
 
     // S1: First name is required.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow("")]
     [DataRow(" ")]
     [DataRow("   ")]
@@ -63,11 +63,11 @@ public class GuestValidatorTest
     }
 
     // S2: First name must contain only letters and be between 2 and 40 characters.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow("J")]
     [DataRow("John123")]
     [DataRow("John!")]
-    [DataRow("JonathanJonathanJonathanJonathanJonathan")]
+    [DataRow("JonathanJonathanJonathanJonathanJonathann")]
     public void ValidateGuestDetails_InvalidFirstName_FirstNameInvalid(string firstName)
     {
         UserModel user = new UserModel(firstName, "Smith", "john@gmail.com", "0612345678", DateTime.Today.AddYears(-25));
@@ -79,7 +79,7 @@ public class GuestValidatorTest
     }
 
     // S3: Last name is required.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow("")]
     [DataRow(" ")]
     [DataRow("   ")]
@@ -94,11 +94,11 @@ public class GuestValidatorTest
     }
 
     // S4: Last name must contain only letters and be between 2 and 40 characters.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow("S")]
     [DataRow("Smith123")]
     [DataRow("Smith!")]
-    [DataRow("JonathanJonathanJonathanJonathanJonathan")]
+    [DataRow("SmithSmithSmithSmithSmithSmithSmithSmithh")]
     public void ValidateGuestDetails_InvalidLastName_LastNameInvalid(string lastName)
     {
         UserModel user = new UserModel("John", lastName, "john@gmail.com", "0612345678", DateTime.Today.AddYears(-25));
@@ -110,7 +110,7 @@ public class GuestValidatorTest
     }
 
     // S5: Email address must be valid.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow("invalid-email")]
     [DataRow("john@")]
     [DataRow("john smith@gmail.com")]
@@ -126,7 +126,7 @@ public class GuestValidatorTest
     }
 
     // S6: Phone number is required.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow("")]
     [DataRow(" ")]
     [DataRow("   ")]
@@ -160,7 +160,7 @@ public class GuestValidatorTest
     }
 
     // S8: Date of birth cannot be in the future.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow(1)]
     [DataRow(30)]
     [DataRow(365)]
@@ -175,7 +175,7 @@ public class GuestValidatorTest
     }
 
     // S9: Booker must be at least 18 years old.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow(17)]
     [DataRow(16)]
     [DataRow(10)]
@@ -190,7 +190,7 @@ public class GuestValidatorTest
     }
 
     // S10: A reservation must have at least one adult.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow(0, 2)]
     [DataRow(0, 0)]
     [DataRow(-1, 2)]
@@ -203,7 +203,7 @@ public class GuestValidatorTest
     }
 
     // S11: Number of children cannot be negative.
-    [TestMethod]
+    [DataTestMethod]
     [DataRow(2, -1)]
     [DataRow(2, -5)]
     [DataRow(1, -2)]
