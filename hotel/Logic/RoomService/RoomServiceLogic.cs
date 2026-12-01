@@ -36,6 +36,16 @@ public class RoomServiceLogic
         };
     }
 
+    public List<RoomServiceOrderModel> GetAllOrders()
+    {
+        return RoomServiceAccess.GetAllOrders();
+    }
+
+    public void UpdateStatus(int orderId, string status)
+    {
+        RoomServiceAccess.UpdateStatus(orderId, status);
+    }
+
     public bool ValidateOrder(List<RoomServiceModel> items)
     {
         foreach (RoomServiceModel item in items)
