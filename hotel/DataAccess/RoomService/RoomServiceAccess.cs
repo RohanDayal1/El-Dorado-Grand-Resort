@@ -74,5 +74,24 @@ public static class RoomServiceAccess
         string sql = "SELECT Name, Description, 0 AS Quantity, Price FROM RestaurantMenu";
         return _connection.Query<RoomServiceModel>(sql).ToList();
     }
-    
+
+    public static List<RoomServiceOrderModel> GetAllOrders()
+    {
+        string sql = "SELECT RoomServiceOrder_Id AS Id, Reservation_Id AS ReservationId, RoomNumber, OrderDate AS Date, Status, TotalPrice AS Total FROM RoomServiceOrder";
+        List<RoomServiceOrderModel> orders = _connection.Query<RoomServiceOrderModel>(sql).ToList();
+
+        foreach(RoomServiceOrderModel order in orders)
+        {
+            string itemsql = "SELECT RoomServiceOrderItem_Id AS Id, RoomServiceOrder_Id AS OrderId, Name, Quantity, Price FROM RoomServiceOrderItem WHERE RoomServiceOrder_Id = @OrderId";
+            order.Items = _connection.Query<RoomServiceOrderItemModel>(itemsql, new { OrderId = order.Id }).ToList();
+        }
+
+        return orders;
+    }
+
+    public static void UpdateStatus(int orderId, string status)
+    {
+        string sql = $"UPDATE RoomServiceOrder SET Status = @Status WHERE @RoomServiceOrder_Id = @orderId";
+        _connection.Execute(sql, new { Order_Id = orderId, Status = status});
+    }
 }
