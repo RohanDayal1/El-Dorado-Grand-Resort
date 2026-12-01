@@ -37,6 +37,19 @@ public static class ReviewAccess
         );
     }
 
+    public static List<ReviewModel> GetPublicReviews()
+    {
+        using var connection = DatabaseInitializer.Connect();
+        connection.Open();
+
+        return connection.Query<ReviewModel>(
+            @"
+            SELECT Rating, Feedback, CreatedAt
+            FROM Review
+            ORDER BY CreatedAt DESC, Review_Id DESC;"
+        ).ToList();
+    }
+
     public static List<ReviewModel> GetAll()
     {
         using var connection = DatabaseInitializer.Connect();
