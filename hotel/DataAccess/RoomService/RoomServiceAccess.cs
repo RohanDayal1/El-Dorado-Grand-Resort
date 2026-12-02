@@ -91,7 +91,7 @@ public static class RoomServiceAccess
 
     public static void UpdateStatus(int orderId, string status)
     {
-        string sql = $"UPDATE RoomServiceOrder SET Status = @Status WHERE @RoomServiceOrder_Id = @orderId";
-        _connection.Execute(sql, new { Order_Id = orderId, Status = status});
+        string sql = "UPDATE RoomServiceOrder SET Status = @Status WHERE RoomServiceOrder_Id = @OrderId";
+        _connection.Execute(sql, new { OrderId = orderId, Status = status});
     }
 }
