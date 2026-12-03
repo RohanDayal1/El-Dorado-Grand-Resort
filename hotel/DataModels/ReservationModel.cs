@@ -11,4 +11,5 @@ public class ReservationModel
     public DateTime CheckOutDate { get; set; }
     public decimal TotalCost { get; set; }
     public string Status { get; set; } = "confirmed";
+    public int PointsUsed { get; set; }
 }

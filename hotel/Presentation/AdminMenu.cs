@@ -744,6 +744,23 @@ public static class AdminMenu
     {
         Console.WriteLine();
         List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan();
+
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("Green: Available");
+        Console.ResetColor();
+
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.WriteLine("Yellow: Reserved");
+        Console.ResetColor();
+
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Red: Occupied today");
+        Console.ResetColor();
+
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.WriteLine("Gray: Maintenance");
+        Console.ResetColor();
+
         for (int floor = 4; floor >= 1; floor--)
         {
             List<RoomDetailModel> floorRooms = [];

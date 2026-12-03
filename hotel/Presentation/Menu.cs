@@ -32,6 +32,11 @@ public static class Menu
 				options.Add("Admin menu");
 			}
 
+			if (signedInAccount != null)
+			{
+				options.Add("Loyalty program");
+			}
+
 			options.Add("Exit");
 
 			int choice = ConsoleHelper.SelectionMenu(options, "MAIN MENU");
@@ -45,7 +50,15 @@ public static class Menu
 			switch (choice)
 			{
 				case 0:
-					ShowAboutUs();
+					ShowPage("ABOUT US", new[]
+					{
+						"Welcome to El Dorado Grand Resort.",
+						"Our resort is a relaxing destination for guests",
+						"looking for comfort, warm hospitality and a",
+						"memorable holiday.",
+						"",
+						"Our team is here to make every stay special."
+					});
 					break;
 				case 1:
 					FacilitiesMenu.Start(signedInAccount);
@@ -130,6 +143,9 @@ public static class Menu
 					}
 					break;
 				case 9:
+					LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
+					break;
+				case 10:
 					Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 					running = false;
 					break;
@@ -149,34 +165,6 @@ public static class Menu
 			? "  Welcome! What would you like to know?"
 			: $"  Welcome back, {signedInAccount.FirstName} {signedInAccount.LastName}!");
 		Console.WriteLine();
-	}
-
-	private static void ShowAboutUs()
-	{
-		string information = string.Join("\n", new[]
-		{
-			"  Welcome to El Dorado Grand Resort.",
-			"  Our resort is a relaxing destination for guests",
-			"  looking for comfort, warm hospitality and a",
-			"  memorable holiday.",
-			"",
-			"  Our team is here to make every stay special.",
-			""
-		});
-
-		while (true)
-		{
-			int choice = ConsoleHelper.SelectionMenu(
-				new List<string> { "Guest reviews", "Back to main menu" },
-				"ABOUT US",
-				information: information
-			);
-
-			if (choice != 0)
-				return;
-
-			ReviewMenu.ShowPublicReviews();
-		}
 	}
 
 	private static void ShowPage(string title, string[] lines)

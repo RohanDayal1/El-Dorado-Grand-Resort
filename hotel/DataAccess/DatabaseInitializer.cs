@@ -15,7 +15,6 @@ public static class DatabaseInitializer
 
         connection.Execute(
             @"
-            DROP TABLE IF EXISTS RestaurantMenu;
             DROP TABLE IF EXISTS RoomServiceOrderItem;
             DROP TABLE IF EXISTS RoomServiceOrder;
             DROP TABLE IF EXISTS Facility_Reservation;
@@ -81,6 +80,7 @@ public static class DatabaseInitializer
                 TotalCost REAL NOT NULL DEFAULT 0,
                 Status TEXT NOT NULL DEFAULT 'confirmed'
                     CHECK (Status IN ('confirmed','cancelled')),
+                PointsUsed INTEGER NOT NULL DEFAULT 0,
                 CHECK (CheckOutDate > CheckInDate),
                 FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT
             );
@@ -102,31 +102,24 @@ public static class DatabaseInitializer
                 FOREIGN KEY (Room_Id) REFERENCES Room(Room_Id) ON DELETE RESTRICT
             );
 
-            CREATE TABLE RestaurantMenu (
-                RestaurantMenu_Id INTEGER PRIMARY KEY,
-                Name TEXT NOT NULL,
-                Description TEXT NOT NULL,
-                Price REAL NOT NULL
-            );
-
             CREATE TABLE RoomServiceOrder (
-                RoomServiceOrder_Id INTEGER PRIMARY KEY,
-                Reservation_Id INTEGER NOT NULL,
-                RoomNumber INTEGER NOT NULL,
-                OrderDate TEXT NOT NULL,
-                Status TEXT NOT NULL,
-                TotalPrice REAL NOT NULL,
-                FOREIGN KEY (Reservation_Id) REFERENCES Reservation(Reservation_Id)
+            RoomServiceOrder_Id INTEGER PRIMARY KEY,
+            Reservation_Id INTEGER NOT NULL,
+            RoomNumber INTEGER NOT NULL,
+            OrderDate TEXT NOT NULL,
+            Status TEXT NOT NULL,
+            TotalPrice REAL NOT NULL,
+            FOREIGN KEY (Reservation_Id) REFERENCES Reservation(Reservation_Id)
             );
 
             CREATE TABLE RoomServiceOrderItem (
-                RoomServiceOrderItem_Id INTEGER PRIMARY KEY,
-                RoomServiceOrder_Id INTEGER NOT NULL,
-                Name TEXT NOT NULL,
-                Quantity INTEGER NOT NULL,
-                Price REAL NOT NULL,
-                FOREIGN KEY (RoomServiceOrder_Id) REFERENCES RoomServiceOrder(RoomServiceOrder_Id)
-                );
+            RoomServiceOrderItem_Id INTEGER PRIMARY KEY,
+            RoomServiceOrder_Id INTEGER NOT NULL,
+            Name TEXT NOT NULL,
+            Quantity INTEGER NOT NULL,
+            Price REAL NOT NULL,
+            FOREIGN KEY (RoomServiceOrder_Id) REFERENCES RoomServiceOrder(RoomServiceOrder_Id)
+            );
 
             CREATE TABLE Facility (
                 Facility_Id INTEGER PRIMARY KEY,
@@ -150,13 +143,10 @@ public static class DatabaseInitializer
             CREATE TABLE Activity (
                 Activity_Id INTEGER PRIMARY KEY,
                 Name TEXT NOT NULL,
-                Category TEXT NOT NULL,
-                Description TEXT NOT NULL,
-                PricePerPerson REAL NOT NULL,
-                DurationMinutes INTEGER NOT NULL,
-                Capacity INTEGER NOT NULL,
+                Description TEXT,
+                Capacity INTEGER NOT NULL CHECK (Capacity > 0),
                 OpeningHours TEXT NOT NULL,
-                Location TEXT NOT NULL
+                Location TEXT
             );
 
             CREATE TABLE Facility_Reservation (
@@ -213,7 +203,7 @@ public static class DatabaseInitializer
             INSERT INTO Account (Account_Id, User_Id, Password, Role) VALUES
                 (1, 1, 'admin123', 'admin'),
                 (2, 2, 'test123', 'guest'),
-                (3, 3, 'test123', 'guest'),
+                (3, 3, 'test123', 'admin'),
                 (4, 4, 'test123', 'guest'),
                 (5, 5, 'test123', 'guest'),
                 (6, 6, 'test123', 'guest');
@@ -238,7 +228,7 @@ public static class DatabaseInitializer
 
             INSERT INTO Reservation (Reservation_Id, ReservationCode, User_Id, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status) VALUES
                 (1, 'K7M2QX', 2, '2026-11-01', '2026-11-04', 2, 0, 300.00, 'confirmed'),
-                (2, 'P4TW9B', 3, '2026-11-10', '2026-11-12', 2, 2, 400.00, 'confirmed'),
+                (2, 'P4TW9B', 3, '2026-11-10', '2026-11-12', 2, 2, 4000.00, 'confirmed'),
                 (3, 'H8ZN3C', 4, '2026-12-01', '2026-12-03', 3, 0, 500.00, 'cancelled'),
                 (4, 'R2VD6L', 7, '2026-11-15', '2026-11-18', 2, 0, 600.00, 'confirmed'),
                 (5, 'B6NR4T', 3, '2026-11-05', '2026-11-08', 2, 0, 450.00, 'confirmed'),
@@ -269,20 +259,9 @@ public static class DatabaseInitializer
                 (1, 2, '60-minute massage', 'Relaxing full-body massage', 60),
                 (2, 2, '90-minute treatment', 'Extended spa and wellness treatment', 90);
 
-            INSERT INTO Activity
-                (Activity_Id, Name, Category, Description, PricePerPerson, DurationMinutes, Capacity, OpeningHours, Location) VALUES
-                (1, 'Old Dubai Walking Tour', 'Guided tours',
-                    'Discover the charm of Old Dubai as you explore the Al Fahidi Historical Neighbourhood, stroll along Dubai Creek and browse the glittering Gold Souk. Join our guide for a memorable introduction to the city''s historic heart.',
-                    25.00, 120, 20, '08:00', 'Hotel lobby'),
-                (2, 'Downtown Dubai Guided Tour', 'Guided tours',
-                    'Experience Dubai''s spectacular skyline on a guided tour through Downtown Dubai. Discover the area around the Burj Khalifa, explore Dubai Mall and enjoy the views from Burj Park.',
-                    30.00, 150, 15, '10:00', 'Main entrance'),
-                (3, 'Dubai Desert Safari Day Trip', 'Day trips',
-                    'Escape the city and discover the golden dunes of the Dubai Desert Conservation Reserve. Enjoy a day of desert scenery, memorable photo stops and a taste of the landscape beyond Dubai''s skyline.',
-                    55.00, 360, 20, '09:00', 'Main entrance'),
-                (4, 'Hatta Mountains Day Trip', 'Day trips',
-                    'Discover another side of Dubai with a scenic escape to Hatta. Admire the mountain surroundings at Hatta Dam and explore local history at Hatta Heritage Village.',
-                    65.00, 480, 20, '08:00', 'Hotel lobby');
+            INSERT INTO Activity (Activity_Id, Name, Description, Capacity, OpeningHours, Location) VALUES
+                (1, 'Yoga', 'Guided morning yoga session', 20, '08:00', 'Garden'),
+                (2, 'City Tour', 'Guided tour of the city', 15, '10:00', 'Main entrance');
 
             INSERT INTO Facility_Reservation
                 (Facility_Reservation_Id, Account_Id, Reservation_Id, Facility_Id, Facility_Service_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES
@@ -291,17 +270,8 @@ public static class DatabaseInitializer
 
             INSERT INTO Activity_Reservation
                 (Activity_Reservation_Id, Account_Id, Activity_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES
-                (1, 2, 1, '2026-11-03', '08:00', '10:00', 2, 'confirmed'),
-                (2, 3, 2, '2026-11-11', '10:00', '12:30', 4, 'confirmed');
-            
-            INSERT INTO RestaurantMenu (Name, Description, Price) VALUES
-                ('Grilled chicken salad', 'Grilled chicken, greens and house dressing', 18.00),
-                ('Classic cheeseburger', 'Beef, aged cheese, lettuce and fries', 19.50),
-                ('Seasonal pasta', 'Pasta with vegetables and parmesan', 17.50),
-                ('Chocolate cake', 'Warm chocolate cake with vanilla ice cream', 8.50),
-                ('Bottled water', 'Still or sparkling', 3.50),
-                ('Soft drink', 'Cola, lemonade or iced tea', 3.75),
-                ('Coffee or tea', 'Ask about today''s tea selection', 3.50);
+                (1, 2, 1, '2026-11-03', '08:00', '09:00', 2, 'confirmed'),
+                (2, 3, 2, '2026-11-11', '10:00', '12:00', 4, 'confirmed');
         "
         );
     }

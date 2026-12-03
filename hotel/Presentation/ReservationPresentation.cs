@@ -131,10 +131,13 @@ public static class ReservationPresentation
         List<RoomTypeModel> selectedTypes = logic.GetSelectedRoomTypes(selection.SelectedRooms, selection.AvailableRooms, selection.RoomTypes);
 
         decimal newTotalCost = logic.CalculateTotalCost(reservation.CheckInDate, newCheckOutDate.Value, selectedTypes);
+        int points = new LoyaltyLogic().LimitPointsToCost(reservation.PointsUsed, newTotalCost);
+        decimal discount = new LoyaltyLogic().CalculatePointsDiscount(points);
 
         ConsoleHelper.ShowHeader("REVIEW CHANGES");
         Console.WriteLine($"  New check-out: {newCheckOutDate.Value:yyyy-MM-dd}");
-        Console.WriteLine($"  New total:     {newTotalCost:C}");
+        Console.WriteLine($"  Point used:    {points} (-{discount:C})");
+        Console.WriteLine($"  New total:     {newTotalCost - discount:C}");
 
         RoomSelectionMenu.ShowSelectedRooms(selection.SelectedRooms, selection.AvailableRooms, selection.RoomTypes, reservation.CheckInDate, newCheckOutDate.Value);
 
