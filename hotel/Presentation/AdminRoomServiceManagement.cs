@@ -99,7 +99,8 @@ public static class AdminRoomserviceManagement
 
             foreach (RoomServiceOrderItemModel item in order.Items)
             {
-                information += $"  {item.Name} x {item.Quantity} | €{item.Price * item.Quantity:F2}\n";
+                string quantity = item.Quantity > 1 ? $" x {item.Quantity}" : "";
+                information += $"  {item.Name}{quantity} | €{item.Price * item.Quantity:F2}\n";
             }
 
             int choice = ConsoleHelper.SelectionMenu(options, "ORDER DETAILS", "Manage room service order", false, information);

@@ -24,7 +24,7 @@ public class RoomServiceLogic
     {
         return new List<RoomServiceModel>
         {
-            new RoomServiceModel("Room cleaning", "Request room cleaning", 0, 0)
+            new RoomServiceModel("Room cleaning", "Request room cleaning", 0, 0, false)
         };
     }
 

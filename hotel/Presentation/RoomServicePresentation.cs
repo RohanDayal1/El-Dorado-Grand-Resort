@@ -83,20 +83,35 @@ public static class RoomService
     private static void CreateOrder(ReservationModel reservation, int roomNumber, List<RoomServiceModel> availableItems)
     {
         List<string> details = availableItems.Select(item => $"{item.Description} | €{item.Price:F2}").ToList();
+        bool allowQuantity = availableItems.All(item => item.AllowQuantity);
 
-        while (true)
+        if (allowQuantity)
         {
-            List<string> options = availableItems.Select(item => item.Quantity > 0 ? $"{item.Name} (Added: {item.Quantity})" : item.Name).ToList();
+            while (true)
+            {
+                List<string> options = availableItems.Select(item => item.Quantity > 0 ? $"{item.Name} (Added: {item.Quantity})" : item.Name).ToList();
 
-            int choice = ConsoleHelper.SelectionMenu(options, "ROOM SERVICE", "Select the items you want:", details, "Press C to finish the order selection.\n",true);
+                int choice = ConsoleHelper.SelectionMenu(options, "ROOM SERVICE", "Select the items you want:", details, "Press C to finish the order selection.\n", true);
 
-            if (choice == -1)
+                if (choice == -1)
+                    return;
+
+                if (choice == -2)
+                    break;
+
+                availableItems[choice].Quantity++;
+            }
+        }
+        else
+        {
+            List<string> options = availableItems.Select(item => item.Name).ToList();
+
+            int choice = ConsoleHelper.SelectionMenu(options, "ROOM SERVICE", "Select the service you want:", details);
+
+            if (choice < 0)
                 return;
 
-            if (choice == -2)
-                break;
-
-            availableItems[choice].Quantity++;
+            availableItems[choice].Quantity = 1;
         }
 
         List<RoomServiceModel> orderItems = availableItems.Where(item => item.Quantity > 0).ToList();
@@ -109,7 +124,8 @@ public static class RoomService
         string summary = "";
         foreach (RoomServiceModel item in orderItems)
         {
-            summary += $"{item.Name} x {item.Quantity} | €{(item.Price * item.Quantity):F2}\n";
+            string quantity = item.Quantity > 1 ? $" x {item.Quantity}" : "";
+            summary += $"{item.Name}{quantity} | €{(item.Price * item.Quantity):F2}\n";
         }
 
         List<string> confirmationOptions = new List<string> { "Yes", "No" };
@@ -168,7 +184,8 @@ public static class RoomService
 
             foreach (RoomServiceOrderItemModel item in order.Items)
             {
-                Console.WriteLine($"    {item.Name} x {item.Quantity}");
+                string quantity = item.Quantity > 1 ? $" x {item.Quantity}" : "";
+                Console.WriteLine($"    {item.Name}{quantity}");
             }
 
             Console.WriteLine("-----------------------------");
