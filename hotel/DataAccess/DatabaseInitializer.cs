@@ -150,10 +150,13 @@ public static class DatabaseInitializer
             CREATE TABLE Activity (
                 Activity_Id INTEGER PRIMARY KEY,
                 Name TEXT NOT NULL,
-                Description TEXT,
-                Capacity INTEGER NOT NULL CHECK (Capacity > 0),
+                Category TEXT NOT NULL,
+                Description TEXT NOT NULL,
+                PricePerPerson REAL NOT NULL,
+                DurationMinutes INTEGER NOT NULL,
+                Capacity INTEGER NOT NULL,
                 OpeningHours TEXT NOT NULL,
-                Location TEXT
+                Location TEXT NOT NULL
             );
 
             CREATE TABLE Facility_Reservation (
@@ -266,9 +269,20 @@ public static class DatabaseInitializer
                 (1, 2, '60-minute massage', 'Relaxing full-body massage', 60),
                 (2, 2, '90-minute treatment', 'Extended spa and wellness treatment', 90);
 
-            INSERT INTO Activity (Activity_Id, Name, Description, Capacity, OpeningHours, Location) VALUES
-                (1, 'Yoga', 'Guided morning yoga session', 20, '08:00', 'Garden'),
-                (2, 'City Tour', 'Guided tour of the city', 15, '10:00', 'Main entrance');
+            INSERT INTO Activity
+                (Activity_Id, Name, Category, Description, PricePerPerson, DurationMinutes, Capacity, OpeningHours, Location) VALUES
+                (1, 'Old Dubai Walking Tour', 'Guided tours',
+                    'Discover the charm of Old Dubai as you explore the Al Fahidi Historical Neighbourhood, stroll along Dubai Creek and browse the glittering Gold Souk. Join our guide for a memorable introduction to the city''s historic heart.',
+                    25.00, 120, 20, '08:00', 'Hotel lobby'),
+                (2, 'Downtown Dubai Guided Tour', 'Guided tours',
+                    'Experience Dubai''s spectacular skyline on a guided tour through Downtown Dubai. Discover the area around the Burj Khalifa, explore Dubai Mall and enjoy the views from Burj Park.',
+                    30.00, 150, 15, '10:00', 'Main entrance'),
+                (3, 'Dubai Desert Safari Day Trip', 'Day trips',
+                    'Escape the city and discover the golden dunes of the Dubai Desert Conservation Reserve. Enjoy a day of desert scenery, memorable photo stops and a taste of the landscape beyond Dubai''s skyline.',
+                    55.00, 360, 20, '09:00', 'Main entrance'),
+                (4, 'Hatta Mountains Day Trip', 'Day trips',
+                    'Discover another side of Dubai with a scenic escape to Hatta. Admire the mountain surroundings at Hatta Dam and explore local history at Hatta Heritage Village.',
+                    65.00, 480, 20, '08:00', 'Hotel lobby');
 
             INSERT INTO Facility_Reservation
                 (Facility_Reservation_Id, Account_Id, Reservation_Id, Facility_Id, Facility_Service_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES
@@ -277,8 +291,8 @@ public static class DatabaseInitializer
 
             INSERT INTO Activity_Reservation
                 (Activity_Reservation_Id, Account_Id, Activity_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES
-                (1, 2, 1, '2026-11-03', '08:00', '09:00', 2, 'confirmed'),
-                (2, 3, 2, '2026-11-11', '10:00', '12:00', 4, 'confirmed');
+                (1, 2, 1, '2026-11-03', '08:00', '10:00', 2, 'confirmed'),
+                (2, 3, 2, '2026-11-11', '10:00', '12:30', 4, 'confirmed');
             
             INSERT INTO RestaurantMenu (Name, Description, Price) VALUES
                 ('Grilled chicken salad', 'Grilled chicken, greens and house dressing', 18.00),

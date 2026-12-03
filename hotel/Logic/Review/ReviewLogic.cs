@@ -51,6 +51,11 @@ public class ReviewLogic
         return ReviewAccess.GetByReservationId(reservationId);
     }
 
+    public List<ReviewModel> GetPublicReviews()
+    {
+        return ReviewAccess.GetPublicReviews();
+    }
+
     public List<ReviewModel> GetAll()
     {
         if (!new AdminLogic().IsAdmin(AccountsLogic.CurrentAccount))

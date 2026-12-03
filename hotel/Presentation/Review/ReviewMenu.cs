@@ -69,6 +69,23 @@ public static class ReviewMenu
         }
     }
 
+    public static void ShowPublicReviews()
+    {
+        ConsoleHelper.ShowHeader("GUEST REVIEWS");
+        List<ReviewModel> reviews = new ReviewLogic().GetPublicReviews();
+        if (reviews.Count == 0)
+            Console.WriteLine("  No reviews have been submitted yet.");
+
+        foreach (ReviewModel review in reviews)
+        {
+            ShowReview(review);
+            Console.WriteLine("------------------------------------------------------------");
+        }
+
+        Console.Write("\n  Press Enter to return to About us...");
+        Console.ReadLine();
+    }
+
     public static void ShowAllReviews()
     {
         ConsoleHelper.ShowHeader("GUEST REVIEWS");
