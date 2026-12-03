@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 public static class AdminRoomserviceManagement
 {
     private static readonly RoomServiceLogic _logic = new RoomServiceLogic();
