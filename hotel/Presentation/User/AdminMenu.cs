@@ -24,7 +24,8 @@ public static class AdminMenu
                 "Cancel an existing reservation",
                 "Open Room Menu",
                 "View reviews",
-                "View resort statistics"
+                "View resort statistics",
+                "View roomservice requests"
             };
 
             int choice = ConsoleHelper.SelectionMenu(options, "ADMIN MENU");
@@ -58,6 +59,10 @@ public static class AdminMenu
                 case 7:
                     StatisticsMenu.Start(account);
                     break;
+                case 8:
+                    AdminRoomserviceManagement.Start();
+                    continue;
+
             }
 
             if (viewadminmenu)
