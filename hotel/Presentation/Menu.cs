@@ -20,12 +20,13 @@ public static class Menu
 				signedInAccount == null ? "Register" : "Log out",
 				signedInAccount == null ? "Make a reservation (guest checkout)" : "View my reservations",
 				signedInAccount == null ? "Reservation overview (email + code)" : "Make a reservation",
-				"Floor plan"
 			};
 			
 			if (signedInAccount != null)
 			{
 				options.Add("Room Service");
+				options.Add("Activities");
+				options.Add("Loyalty program");
 			}
 
 			if (new AdminLogic().IsAdmin(signedInAccount))
@@ -33,10 +34,7 @@ public static class Menu
 				options.Add("Admin menu");
 			}
 
-			if (signedInAccount != null)
-			{
-				options.Add("Loyalty program");
-			}
+			options.Add("Floor plan");
 
 			options.Add("Exit");
 
@@ -122,9 +120,6 @@ public static class Menu
 					}
 					break;
 				case 7:
-					AdminMenu.ShowFloorPlanNonAdmin();
-					break;
-				case 8:
 					if (signedInAccount != null)
 					{
 						RoomService.Start(signedInAccount);
@@ -134,12 +129,14 @@ public static class Menu
 						AdminMenu.ShowFloorPlanNonAdmin();
 					}
 					break;
-				case 9:
-					if (new AdminLogic().IsAdmin(signedInAccount))
+				case 8:
+					if (signedInAccount != null)
 					{
-						AdminMenu.StartAdminMenu(signedInAccount);
+						ActivitiesMenu.Start(signedInAccount);
 					}
-					else
+					break;
+				case 9:
+					if (signedInAccount != null)
 					{
 						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
 					}
@@ -147,10 +144,17 @@ public static class Menu
 				case 10:
 					if (new AdminLogic().IsAdmin(signedInAccount))
 					{
-						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
+						AdminMenu.StartAdminMenu(signedInAccount);
+					}
+					else
+					{
+						AdminMenu.ShowFloorPlanNonAdmin();
 					}
 					break;
 				case 11:
+					AdminMenu.ShowFloorPlanNonAdmin();
+					break;
+				case 12:
 					Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 					running = false;
 					break;
