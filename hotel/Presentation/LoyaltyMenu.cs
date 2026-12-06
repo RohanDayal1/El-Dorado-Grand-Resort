@@ -16,6 +16,5 @@ public static class LoyaltyMenu
         Console.WriteLine("10 points = €1 off your next stay.");
         Console.WriteLine();
         ConsoleHelper.WaitForEnter();
-
     }
 }

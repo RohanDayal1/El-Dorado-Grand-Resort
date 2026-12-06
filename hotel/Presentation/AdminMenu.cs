@@ -838,4 +838,45 @@ public static class AdminMenu
             Console.WriteLine();
         }
     }
+
+    public static void ShowFloorPlanNonAdmin()
+    {
+        Console.WriteLine();
+        List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan();
+
+        for (int floor = 4; floor >= 1; floor--)
+        {
+            List<RoomDetailModel> floorRooms = [];
+            foreach (var room in rooms)
+            {
+                if (room.RoomNumber / 100 == floor)
+                {
+                    floorRooms.Add(room);
+                }
+            }
+
+            Console.Write("-----");
+            foreach (var room in floorRooms)
+            {
+                Console.Write("-------");
+            }
+            Console.WriteLine("-");
+
+            Console.Write($"| F{floor} ");
+            foreach (var room in floorRooms)
+            {
+                Console.Write("|  ");
+                Console.Write($"{room.RoomNumber} ");
+            }
+            Console.WriteLine("|");
+
+            Console.Write("-----");
+            foreach (var room in floorRooms)
+            {
+                Console.Write("-------");
+            }
+            Console.WriteLine("-");
+        }
+        ConsoleHelper.WaitForEnter();
+    }
 }

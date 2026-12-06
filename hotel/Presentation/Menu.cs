@@ -19,7 +19,8 @@ public static class Menu
 				signedInAccount == null ? "Login" : "My home",
 				signedInAccount == null ? "Register" : "Log out",
 				signedInAccount == null ? "Make a reservation (guest checkout)" : "View my reservations",
-				signedInAccount == null ? "Reservation overview (email + code)" : "Make a reservation"
+				signedInAccount == null ? "Reservation overview (email + code)" : "Make a reservation",
+				"Floor plan"
 			};
 			
 			if (signedInAccount != null)
@@ -121,31 +122,35 @@ public static class Menu
 					}
 					break;
 				case 7:
+					AdminMenu.ShowFloorPlanNonAdmin();
+					break;
+				case 8:
 					if (signedInAccount != null)
 					{
 						RoomService.Start(signedInAccount);
 					}
 					else
 					{
-						Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
-						running = false;
+						AdminMenu.ShowFloorPlanNonAdmin();
 					}
 					break;
-				case 8:
+				case 9:
 					if (new AdminLogic().IsAdmin(signedInAccount))
 					{
 						AdminMenu.StartAdminMenu(signedInAccount);
 					}
 					else
 					{
-						Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
-						running = false;
+						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
 					}
 					break;
-				case 9:
-					LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
-					break;
 				case 10:
+					if (new AdminLogic().IsAdmin(signedInAccount))
+					{
+						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
+					}
+					break;
+				case 11:
 					Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 					running = false;
 					break;
