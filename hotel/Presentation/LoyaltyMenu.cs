@@ -1,6 +1,6 @@
 public static class LoyaltyMenu
 {
-    public static void ShowLoyaltyPoints(AccountModel? account)
+    public static void ShowLoyaltyPoints(AccountModel account)
     {
         List<ReservationModel> userReservations = new LoyaltyLogic().GetReservationsForUser(account.UserId);
         DateTime today = DateTime.Today;

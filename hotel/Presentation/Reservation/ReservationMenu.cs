@@ -106,7 +106,7 @@ public static class ReservationMenu
             if (balance > 0)
             {
                 Console.WriteLine();
-                Console.WriteLine($"  Current point balance: {balance}");
+                Console.WriteLine($"  Current point balance: {balance} ({balance / 10:C})");
                 while (true)
                 {
                     int? amount = ReservationInput.ReadInt("How many points do you want to use? (0 for none): ");
