@@ -249,9 +249,26 @@ public static class AdminMenu
             Console.WriteLine("not a valid date");
             return;
         }
-        
-        string result = new AdminLogic().EditReservation(rCode, newCheckInDate, newCheckOutDate);
-        Console.WriteLine(result);
+
+        List<AdminReservationErrors> errors = new AdminLogic().EditReservation(rCode, newCheckInDate, newCheckOutDate);
+        if (errors.Count == 0)
+        {
+            Console.WriteLine("Reservation updated");
+            return;
+        }
+
+        foreach (var error in errors)
+        {
+            string message = error switch
+            {
+                AdminReservationErrors.ReservationNotFound => "Reservation doesn't exist",
+                AdminReservationErrors.InvalidDates => "Check-in must be today or later, and check-out must be after check-in",
+                AdminReservationErrors.ReservationCancelled => "Reservation is cancelled, cannot edit reservation",
+                AdminReservationErrors.NoRoomAvailable => "No room of this type is available on these dates",
+                _ => "Please check your input and try again."
+            };
+            Console.WriteLine(message);
+        }
     }
 
     public static void ShowCancelReservation()

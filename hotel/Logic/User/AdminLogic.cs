@@ -41,22 +41,13 @@ public class AdminLogic
         return "Reservation cancelled";
     }
 
-    public string EditReservation(string reservationcode, DateTime newCheckInDate, DateTime newCheckOutDate)
+    public List<AdminReservationErrors> EditReservation(string reservationcode, DateTime newCheckInDate, DateTime newCheckOutDate)
     {
-        var currentReservation = AdminAccess.GetReservation(reservationcode);
-        if (currentReservation == null)
-        {
-            return "Reservation doesn't exist";
-        }
-
-        var errors = ReservationValidator.ValidateDate(newCheckInDate, newCheckOutDate, DateTime.Today);
+        ReservationModel? currentReservation = AdminAccess.GetReservation(reservationcode);
+        List<AdminReservationErrors> errors = ValidateEdit(currentReservation, newCheckInDate, newCheckOutDate, DateTime.Today);
         if (errors.Count > 0)
         {
-            return "Invalid dates";
-        }
-        if (currentReservation.Status == "cancelled")
-        {
-            return "Reservation is cancelled, cannot edit reservation";
+            return errors;
         }
 
         Dictionary<int, int> roomIdReplacements = new();
@@ -64,8 +55,9 @@ public class AdminLogic
         foreach (var roomId in currentRoomIds)
         {
             bool foundOtherRoom = false;
+            List<ReservationModel> roomIdReservations = AdminAccess.GetReservationsByRoomId(roomId);
             
-            bool currentRoomisFree = IsRoomFree(roomId, newCheckInDate, newCheckOutDate, currentReservation.ReservationId);
+            bool currentRoomisFree = IsRoomFree(roomIdReservations, newCheckInDate, newCheckOutDate, currentReservation.ReservationId);
             if (!currentRoomisFree)
             {
                 List<int> otherRooms = AdminAccess.GetActiveRoomOfSameType(roomId).ToList();
@@ -76,7 +68,8 @@ public class AdminLogic
                     {
                         continue;
                     }
-                    bool isOtherRoomFree = IsRoomFree(otherRoomId, newCheckInDate, newCheckOutDate, currentReservation.ReservationId);
+                    List<ReservationModel> otherRoomIdReservations = AdminAccess.GetReservationsByRoomId(otherRoomId);
+                    bool isOtherRoomFree = IsRoomFree(otherRoomIdReservations, newCheckInDate, newCheckOutDate, currentReservation.ReservationId);
                     if (isOtherRoomFree)
                     {
                         foundOtherRoom = true;
@@ -86,7 +79,8 @@ public class AdminLogic
                 }
                 if (!foundOtherRoom)
                 {
-                    return "No room of this type is available on these dates";
+                    errors.Add(AdminReservationErrors.NoRoomAvailable);
+                    return errors;
                 }
             }
         }
@@ -100,10 +94,6 @@ public class AdminLogic
                 newRoomId = roomIdReplacements[roomId];
             }
             RoomTypeModel? roomType = AdminAccess.GetRoomTypeByRoomId(newRoomId);
-            if (roomType == null)
-            {
-                return "Room not found";
-            }
             roomTypes.Add(roomType);
         }
 
@@ -114,12 +104,11 @@ public class AdminLogic
         currentReservation.TotalCost = totalCost;
         AdminAccess.SaveReservationEdit(currentReservation, roomIdReplacements);
 
-        return "Reservation updated";
+        return errors;
     }
 
-    public bool IsRoomFree(int roomid, DateTime newcheckin, DateTime newcheckout, int reservationIdToSkip)
+    public bool IsRoomFree(List<ReservationModel> reservations, DateTime newcheckin, DateTime newcheckout, int reservationIdToSkip)
     {
-        List<ReservationModel> reservations = AdminAccess.GetReservationsByRoomId(roomid);
         foreach (ReservationModel reservation in reservations)
         {
             if (reservation.Status == "cancelled")
@@ -137,6 +126,12 @@ public class AdminLogic
             return false;
         }
         return true;
+    }
+
+    public List<AdminReservationErrors> ValidateEdit(
+        ReservationModel? reservation, DateTime newcheckin, DateTime newcheckout, DateTime today)
+    {
+        return AdminReservationValidator.ValidateEdit(reservation, newcheckin, newcheckout, today);
     }
 
     public List<RoomDetailModel> GetAllRooms()
