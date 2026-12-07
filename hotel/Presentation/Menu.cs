@@ -26,6 +26,7 @@ public static class Menu
 			{
 				options.Add("Room Service");
 				options.Add("Activities");
+				options.Add("Account settings");
 			}
 
 			if (new AdminLogic().IsAdmin(signedInAccount))
@@ -126,6 +127,12 @@ public static class Menu
 					}
 					break;
 				case 9:
+					if (signedInAccount != null)
+					{
+						AccountSettingsMenu.Start(signedInAccount);
+					}
+					break;
+				case 10:
 					if (new AdminLogic().IsAdmin(signedInAccount))
 					{
 						AdminMenu.StartAdminMenu(signedInAccount);
@@ -136,7 +143,7 @@ public static class Menu
 						running = false;
 					}
 					break;
-				case 10:
+				case 11:
 					Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 					running = false;
 					break;
