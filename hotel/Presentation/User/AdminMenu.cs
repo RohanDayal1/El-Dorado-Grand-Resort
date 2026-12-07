@@ -18,6 +18,7 @@ public static class AdminMenu
             List<string> options = new()
             {
                 "View all registered guests",
+                "Manage user accounts",
                 "View all reservations",
                 "View existing reservation",
                 "Edit an existing reservation",
@@ -38,24 +39,27 @@ public static class AdminMenu
                     ShowAllGuests();
                     break;
                 case 1:
-                    ShowAllReservation();
+                    ManageAccounts();
                     break;
                 case 2:
-                    ShowReservationDetails();
+                    ShowAllReservation();
                     break;
                 case 3:
-                    ShowEditReservation();
+                    ShowReservationDetails();
                     break;
                 case 4:
-                    ShowCancelReservation();
+                    ShowEditReservation();
                     break;
                 case 5:
+                    ShowCancelReservation();
+                    break;
+                case 6:
                     StartRoomMenu();
                     continue;
-                case 6:
+                case 7:
                     ReviewMenu.ShowAllReviews();
                     continue;
-                case 7:
+                case 8:
                     StatisticsMenu.Start(account);
                     break;
             }
@@ -66,25 +70,6 @@ public static class AdminMenu
                 Console.ReadLine();
             }
         }
-    }
-
-    public static void ShowAdminMenu()
-    {
-        ConsoleHelper.ClearScreen();
-        Console.WriteLine(Border);
-        Console.WriteLine("  EL DORADO GRAND RESORT  |  ADMIN MENU");
-        Console.WriteLine(Border);
-        Console.WriteLine();
-
-        Console.WriteLine("[1] View all registered guests");
-        Console.WriteLine("[2] View all reservations");
-        Console.WriteLine("[3] View existing reservation");
-        Console.WriteLine("[4] Edit an existing reservation");
-        Console.WriteLine("[5] Cancel an existing reservation");
-        Console.WriteLine("[6] Open Room Menu");
-        Console.WriteLine("[7] View reviews");
-        Console.WriteLine("[8] View resort statistics");
-        Console.WriteLine("[0] Back");
     }
 
     public static void StartRoomMenu()
@@ -144,25 +129,6 @@ public static class AdminMenu
         }
     }
 
-    public static void ShowRoomMenu()
-    {
-        ConsoleHelper.ClearScreen();
-        Console.WriteLine(Border);
-        Console.WriteLine("  EL DORADO GRAND RESORT  |  ROOM MENU");
-        Console.WriteLine(Border);
-        Console.WriteLine();
-
-        Console.WriteLine("[1] View all rooms");
-        Console.WriteLine("[2] Add or activate a room");
-        Console.WriteLine("[3] Add new room type");
-        Console.WriteLine("[4] Edit a room's type");
-        Console.WriteLine("[5] Edit a roomtype information's");
-        Console.WriteLine("[6] Deactivate a room");
-        Console.WriteLine("[7] View floor plan");
-        Console.WriteLine("[0] Back to Admin Menu");
-    }
-
-
     public static void ShowAllGuests()
     {
         ConsoleHelper.ClearScreen();
@@ -175,6 +141,85 @@ public static class AdminMenu
             Console.WriteLine($"  Phone:           {guest.Phone}");
             Console.WriteLine($"  Date of birth:   {guest.DateOfBirth:yyyy-MM-dd}");
             Console.WriteLine();
+        }
+    }
+
+    public static void ManageAccounts()
+    {
+        List<AccountModel> accounts = AccountsLogic.GetAllAccounts();
+
+        if (accounts.Count == 0)
+        {
+            Console.WriteLine("No accounts found.");
+            return;
+        }
+
+        List<string> options = [];
+        List<string> details = [];
+
+        foreach (AccountModel account in accounts)
+        {
+            options.Add($"{account.FirstName} {account.LastName} ({account.Email})");
+            details.Add($"Account ID: {account.Id} | Current role: {account.Role}\n");
+        }
+
+        int choice = ConsoleHelper.SelectionMenu(options, "MANAGE USER ACCOUNTS", null, details);
+
+        if (choice == -1)
+            return;
+
+        AccountModel selectedAccount = accounts[choice];
+
+        string information = $"Account ID:       {selectedAccount.Id}\nUser ID:          {selectedAccount.UserId}\nName:             {selectedAccount.FirstName} {selectedAccount.LastName}\nEmail:            {selectedAccount.Email}\nCurrent role:     {selectedAccount.Role}\n";
+
+        List<string> actions = new()
+        {
+            "Change role"
+        };
+
+        int action = ConsoleHelper.SelectionMenu(actions, "ACCOUNT DETAILS", null, null,information);
+
+        if (action == -1)
+            return;
+
+        if (action == 0)
+        {
+            ChangeAccountRole(selectedAccount);
+        }
+    }
+
+    private static void ChangeAccountRole(AccountModel account)
+    {
+        List<string> roles =
+        [
+            "Guest",
+            "Receptionist",
+            "Service Staff",
+            "Resort Manager"
+        ];
+
+        int choice = ConsoleHelper.SelectionMenu(roles, "CHANGE ACCOUNT ROLE", information: $"Selected account: {account.FirstName} {account.LastName}\nCurrent role: {account.Role}");
+
+        if (choice == -1)
+            return;
+
+        string[] roleValues =
+        [
+            "guest",
+            "receptionist",
+            "service_staff",
+            "resort_manager"
+        ];
+
+        bool changed = AccountsLogic.ChangeRole(account.Id, roleValues[choice]);
+
+        if (changed)
+        {
+            Console.WriteLine($"\n  Account role successfully changed to {roles[choice]}.");
+        }
+        else
+        {
+            Console.WriteLine("\n  Could not change account role.");
         }
     }
 
