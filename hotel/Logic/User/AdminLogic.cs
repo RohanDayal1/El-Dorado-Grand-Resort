@@ -8,7 +8,7 @@ public class AdminLogic
         {
             return false;
         }
-        return account.Role == "admin";
+        return account.Role == "resort_manager";
     }
 
     public List<UserModel> GetAllGuests()
