@@ -8,6 +8,10 @@ public static class AdminReservationValidator
         if (reservation == null) {errors.Add(AdminReservationErrors.ReservationNotFound); return errors;}
         if (reservation.Status == "cancelled") {errors.Add(AdminReservationErrors.ReservationCancelled);}
         if (newCheckIn < today || newCheckOut <= newCheckIn) {errors.Add(AdminReservationErrors.InvalidDates);}
+        if (reservation.CheckOutDate < today)
+        {
+            errors.Add(AdminReservationErrors.ReservationAlreadyEnded);
+        }
         return errors;
     }
 

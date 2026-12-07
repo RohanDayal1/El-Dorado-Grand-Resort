@@ -98,7 +98,6 @@ public class AdminLogic
         currentReservation.CheckInDate = newCheckInDate;
         currentReservation.CheckOutDate = newCheckOutDate;
         currentReservation.TotalCost = totalCost;
-        //currentReservation.PointsUsed = 0;
         AdminAccess.SaveReservationEdit(currentReservation, roomIdReplacements);
 
         return errors;
