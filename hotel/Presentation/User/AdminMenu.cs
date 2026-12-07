@@ -262,7 +262,6 @@ public static class AdminMenu
             string message = error switch
             {
                 AdminReservationErrors.ReservationNotFound => "Reservation doesn't exist",
-                AdminReservationErrors.ReservationAlreadyEnded => "This reservation has already ended and can't be edited",
                 AdminReservationErrors.InvalidDates => "Invalid dates",
                 AdminReservationErrors.ReservationCancelled => "Reservation is cancelled, cannot edit reservation",
                 AdminReservationErrors.NoRoomAvailable => "No room of this type is available on these dates",
