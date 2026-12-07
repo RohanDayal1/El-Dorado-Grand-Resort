@@ -29,7 +29,6 @@ public static class AccountsAccess
         _connection.Execute(sql, account);
     }
 
-    // methods van oude AccountsAccess
     public static UserModel? GetUserByAccountId(int accountId)
     {
         using var connection = DatabaseInitializer.Connect();
@@ -59,6 +58,33 @@ public static class AccountsAccess
             INNER JOIN User u ON u.User_Id = a.User_Id
             WHERE u.Email = @Email COLLATE NOCASE;",
             new { Email = email });
+    }
+
+    public static List<AccountModel> GetAllAccounts()
+    {
+        using var connection = DatabaseInitializer.Connect();
+
+        return connection.Query<AccountModel>(@"
+            SELECT
+                a.Account_Id AS Id,
+                a.User_Id AS UserId,
+                a.Password,
+                a.Role,
+                u.First_Name AS FirstName,
+                u.Last_Name AS LastName,
+                u.Email AS Email
+            FROM Account a
+            INNER JOIN User u ON u.User_Id = a.User_Id
+            ORDER BY a.Account_Id;").ToList();
+    }
+
+    public static void ChangeRole(int accountId, string role)
+    {
+        using var connection = DatabaseInitializer.Connect();
+
+        connection.Execute(
+            "UPDATE Account SET Role = @Role WHERE Account_Id = @AccountId",
+            new { AccountId = accountId, Role = role });
     }
 
 }
