@@ -280,8 +280,24 @@ public static class AdminMenu
             return;
         }
 
-        string result = new AdminLogic().CancelReservation(rCode);
-        Console.WriteLine(result);
+        List<AdminReservationErrors> errors = new AdminLogic().CancelReservation(rCode);
+
+        if (errors.Count == 0)
+        {
+            Console.WriteLine("Reservation cancelled");
+            return;
+        }
+
+        foreach (var error in errors)
+        {
+            string message = error switch
+            {
+                AdminReservationErrors.ReservationNotFound => "Reservation doesn't exist",
+                AdminReservationErrors.ReservationCancelled => "Reservation already cancelled",
+                _ => "Please check your input and try again."
+            };
+            Console.WriteLine(message);
+        }
     }
 
     public static void ShowAllRooms()

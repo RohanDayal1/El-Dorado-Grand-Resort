@@ -10,4 +10,13 @@ public static class AdminReservationValidator
         if (newCheckIn < today || newCheckOut <= newCheckIn) {errors.Add(AdminReservationErrors.InvalidDates);}
         return errors;
     }
+
+    public static List<AdminReservationErrors> ValidateCancel(ReservationModel? reservation)
+    {
+        List<AdminReservationErrors> errors = [];
+
+        if (reservation == null) {errors.Add(AdminReservationErrors.ReservationNotFound); return errors;}
+        if (reservation.Status == "cancelled") {errors.Add(AdminReservationErrors.ReservationCancelled);}
+        return errors;
+    }
 }

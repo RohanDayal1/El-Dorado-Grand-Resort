@@ -26,19 +26,15 @@ public class AdminLogic
         return AdminAccess.GetReservation(reservationcode);
     }
 
-    public string CancelReservation(string reservationcode)
+    public List<AdminReservationErrors> CancelReservation(string reservationcode)
     {
         var reservation = AdminAccess.GetReservation(reservationcode);
-        if (reservation == null)
+        List<AdminReservationErrors> errors = ValidateCancel(reservation);
+        if (errors.Count == 0)
         {
-            return "Reservation doesn't exist";
+            AdminAccess.CancelReservation(reservationcode);
         }
-        if (reservation.Status == "cancelled")
-        {
-            return "Reservation already cancelled";
-        }
-        AdminAccess.CancelReservation(reservationcode);
-        return "Reservation cancelled";
+        return errors;
     }
 
     public List<AdminReservationErrors> EditReservation(string reservationcode, DateTime newCheckInDate, DateTime newCheckOutDate)
@@ -102,6 +98,7 @@ public class AdminLogic
         currentReservation.CheckInDate = newCheckInDate;
         currentReservation.CheckOutDate = newCheckOutDate;
         currentReservation.TotalCost = totalCost;
+        //currentReservation.PointsUsed = 0;
         AdminAccess.SaveReservationEdit(currentReservation, roomIdReplacements);
 
         return errors;
@@ -132,6 +129,11 @@ public class AdminLogic
         ReservationModel? reservation, DateTime newcheckin, DateTime newcheckout, DateTime today)
     {
         return AdminReservationValidator.ValidateEdit(reservation, newcheckin, newcheckout, today);
+    }
+
+    public List<AdminReservationErrors> ValidateCancel(ReservationModel? reservation)
+    {
+        return AdminReservationValidator.ValidateCancel(reservation);
     }
 
     public List<RoomDetailModel> GetAllRooms()
