@@ -35,7 +35,7 @@ public static class GuestValidator
         return errors;
     }
 
-    private static bool IsValidName(string name)
+    public static bool IsValidName(string name)
     {
         if (name.Length < 2 || name.Length > 40)
             return false;

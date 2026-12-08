@@ -26,7 +26,7 @@ public static class UserAccess
 
     public static void Update(UserModel user)
     {
-        string sql = $"UPDATE {_table} SET First_Name = @FirstName, Last_Name = @LastName, Email = @Email, Phone = @Phone, Date_Of_Birth = @DateOfBirth WHERE User_Id = @Id";
+        string sql = $"UPDATE {_table} SET First_Name = @FirstName, Last_Name = @LastName, Email = @Email, Phone = @Phone, Date_Of_Birth = @DateOfBirth WHERE User_Id = @UserId";
         _connection.Execute(sql, user);
     }
 

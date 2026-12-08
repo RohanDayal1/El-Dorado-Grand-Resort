@@ -27,6 +27,7 @@ public static class Menu
 				options.Add("Room Service");
 				options.Add("Activities");
 				options.Add("Loyalty program");
+				options.Add("Account settings");
 			}
 
 			if (new AdminLogic().IsAdmin(signedInAccount))
@@ -142,6 +143,12 @@ public static class Menu
 					}
 					break;
 				case 10:
+					if (signedInAccount != null)
+					{
+						AccountSettingsMenu.Start(signedInAccount);
+					}
+					break;
+				case 11:
 					if (new AdminLogic().IsAdmin(signedInAccount))
 					{
 						AdminMenu.StartAdminMenu(signedInAccount);
@@ -151,10 +158,10 @@ public static class Menu
 						AdminMenu.ShowFloorPlanNonAdmin();
 					}
 					break;
-				case 11:
+				case 12:
 					AdminMenu.ShowFloorPlanNonAdmin();
 					break;
-				case 12:
+				case 13:
 					Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 					running = false;
 					break;
