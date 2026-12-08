@@ -98,4 +98,26 @@ public class RoomServiceLogic
 
         return RoomServiceAccess.SaveOrder(order);
     }
+
+    public List<RoomServiceOrderModel> GetAllOrders()
+    {
+        return RoomServiceAccess.GetAllOrders();
+    }
+
+    public bool UpdateOrderStatus(int orderId, string status)
+    {
+        List<string> statuses = new()
+        {
+            "Pending",
+            "In Progress",
+            "Completed",
+            "Cancelled"
+        };
+
+        if (!statuses.Contains(status))
+            return false;
+
+        return RoomServiceAccess.UpdateOrderStatus(orderId, status);
+    }
+
 }

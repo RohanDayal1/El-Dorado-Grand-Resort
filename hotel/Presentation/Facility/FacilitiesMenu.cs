@@ -22,7 +22,7 @@ public static class FacilitiesMenu
                 facilityNames.Add(facility.Name);
             }
 
-            int choice = ConsoleHelper.SelectionMenu(facilityNames, "FACILITIES", "Choose a facility");
+            int choice = ConsoleHelper.SelectionMenu(facilityNames, "FACILITIES", information:"     Choose a facility");
 
             if (choice == -1 || choice == -2)
                 return;
