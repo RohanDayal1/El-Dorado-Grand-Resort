@@ -71,7 +71,7 @@ static class ConsoleHelper
                 ShowVerticalOptions(options, index, details);
             }
 
-            ConsoleKey choice = Console.ReadKey(true).Key; //feedbackcodereview: vanaf hier weer in methodes stoppen met een duidelijke naam die past bij de functionaliteit.
+            ConsoleKey choice = ReadMenuChoice();
 
             if (choice == ConsoleKey.Escape)
             {
@@ -81,31 +81,59 @@ static class ConsoleHelper
             {
                 return -2;
             }
-            else if ((!horizontal && (choice == ConsoleKey.S || choice == ConsoleKey.DownArrow)) ||
-                     (horizontal && (choice == ConsoleKey.D || choice == ConsoleKey.RightArrow)))
+            else if (IsMoveDown(choice, horizontal))
             {
-                index++;
-
-                if (index >= options.Count)
-                {
-                    index = 0;
-                }
+                index = MoveSelectionDown(index, options.Count);
             }
-            else if ((!horizontal && (choice == ConsoleKey.W || choice == ConsoleKey.UpArrow)) ||
-                     (horizontal && (choice == ConsoleKey.A || choice == ConsoleKey.LeftArrow)))
+            else if (IsMoveUp(choice, horizontal))
             {
-                index--;
-
-                if (index < 0)
-                {
-                    index = options.Count - 1;
-                }
+                index = MoveSelectionUp(index, options.Count);
             }
             else if (choice == ConsoleKey.Enter)
             {
                 return index;
             }
         }
+    }
+    private static ConsoleKey ReadMenuChoice()
+    {
+        return Console.ReadKey(true).Key;
+    }
+
+    private static bool IsMoveDown(ConsoleKey choice, bool horizontal)
+    {
+        return (!horizontal && (choice == ConsoleKey.S || choice == ConsoleKey.DownArrow)) ||
+               (horizontal && (choice == ConsoleKey.D || choice == ConsoleKey.RightArrow));
+    }
+
+    private static bool IsMoveUp(ConsoleKey choice, bool horizontal)
+    {
+        return (!horizontal && (choice == ConsoleKey.W || choice == ConsoleKey.UpArrow)) ||
+               (horizontal && (choice == ConsoleKey.A || choice == ConsoleKey.LeftArrow));
+    }
+
+    private static int MoveSelectionDown(int index, int optionCount)
+    {
+        index++;
+
+        if (index >= optionCount)
+        {
+            index = 0;
+        }
+
+        return index;
+    }
+
+    private static int MoveSelectionUp(int index, int optionCount)
+    {
+        index--;
+
+        if (index < 0)
+        {
+            index = optionCount - 1;
+        }
+
+        return index;
     }
 
     private static void ShowMenuHeader(string title, string description, bool horizontal, bool allowC)
@@ -215,5 +243,4 @@ static class ConsoleHelper
             Console.WriteLine();
         }
     }
-
 }
