@@ -97,8 +97,11 @@ public class AdminLogic
 
         currentReservation.CheckInDate = newCheckInDate;
         currentReservation.CheckOutDate = newCheckOutDate;
-        currentReservation.TotalCost = totalCost;
-        //currentReservation.PointsUsed = 0;
+
+        currentReservation.PointsUsed = new LoyaltyLogic().LimitPointsToCost(currentReservation.PointsUsed, totalCost);
+        decimal discount = new LoyaltyLogic().CalculatePointsDiscount(currentReservation.PointsUsed);
+        currentReservation.TotalCost = totalCost - discount;
+
         AdminAccess.SaveReservationEdit(currentReservation, roomIdReplacements);
 
         return errors;
