@@ -4,7 +4,7 @@ public class RoomServiceModel
     public string Description {get; set;}
     public int Quantity {get; set;}
     public double Price {get; set;}
-    public bool AllowQuantity {get; set;}
+    public bool AllowQuantity {get; set;} = true;
 
     public RoomServiceModel(string name, string description , int quantity, double price, bool allowQuantity = true)
     {

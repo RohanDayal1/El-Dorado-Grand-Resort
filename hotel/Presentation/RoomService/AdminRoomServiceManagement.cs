@@ -11,14 +11,15 @@ public static class AdminRoomserviceManagement
             "Confirmed",
             "In Progress",
             "Dispatched",
-            "Completed"
+            "Completed",
+            "Cancelled"
         ];
 
         while (true)
         {
             
         
-            int choice = ConsoleHelper.SelectionMenu(options,"Roomservice Management", "Choose an option", null,"Search Room Service orders by:",false);
+            int choice = ConsoleHelper.SelectionMenu(options,"Roomservice Management", "Choose an option", null,"Search Room Service orders by:\n",false);
 
             if (choice == -1 || choice == -2)
                 return;
@@ -80,20 +81,15 @@ public static class AdminRoomserviceManagement
     {
         while (true)
         {
-
             List<string> options = new List<string>
             {
                 "Update status",
                 "Back"
             };
 
-            List<string> details = new List<string>
-            {
-                $"Order: {order.Id} | Room: {order.RoomNumber} | Date: {order.Date}",
-                $"Current status: {order.Status} | Total: €{order.Total:F2}"
-            };
-
             string information = "  ROOM SERVICE ORDER DETAILS\n\n";
+            information += $"  Order: {order.Id} | Room: {order.RoomNumber} | Date: {order.Date:yyyy-MM-dd HH:mm}\n";
+            information += $"  Current status: {order.Status} | Total: €{order.Total:F2}\n\n";
 
             foreach (RoomServiceOrderItemModel item in order.Items)
             {
