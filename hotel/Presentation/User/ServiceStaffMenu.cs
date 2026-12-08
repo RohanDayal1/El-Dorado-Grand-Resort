@@ -50,7 +50,7 @@ public static class ServiceStaffMenu
 
         if (pendingOnly)
         {
-            orders = orders.Where(order => order.Status == "Pending").ToList();
+            orders = _logic.GetAllOrders(true);
         }
 
         if (orders.Count == 0)

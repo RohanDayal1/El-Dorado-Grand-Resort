@@ -99,9 +99,12 @@ public class RoomServiceLogic
         return RoomServiceAccess.SaveOrder(order);
     }
 
-    public List<RoomServiceOrderModel> GetAllOrders()
+    public List<RoomServiceOrderModel> GetAllOrders(bool GetAllPending = false)
     {
-        return RoomServiceAccess.GetAllOrders();
+        List<RoomServiceOrderModel> orders = RoomServiceAccess.GetAllOrders();
+        if (GetAllPending)
+            return orders.Where(order => order.Status == "Pending").ToList();
+        return orders;
     }
 
     public bool UpdateOrderStatus(int orderId, string status)
