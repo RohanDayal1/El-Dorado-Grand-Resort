@@ -302,6 +302,30 @@ public static class DatabaseInitializer
                 ('Bottled water', 'Still or sparkling', 3.50),
                 ('Soft drink', 'Cola, lemonade or iced tea', 3.75),
                 ('Coffee or tea', 'Ask about today''s tea selection', 3.50);
+            
+            INSERT INTO RoomServiceOrder (RoomServiceOrder_Id, Reservation_Id, RoomNumber, OrderDate, Status, TotalPrice) VALUES
+                (1, 1, 101, '2026-11-02 12:30:00', 'Completed', 46.50),
+                (2, 2, 301, '2026-11-11 19:15:00', 'Cancelled', 34.50),
+                (3, 4, 302, '2026-11-16 13:00:00', 'Dispatched', 43.00),
+                (4, 9, 102, '2026-11-20 18:45:00', 'In Progress', 44.50),
+                (5, 10, 202, '2026-12-02 20:00:00', 'Confirmed', 38.50),
+                (6, 8, 401, '2026-12-05 15:30:00', 'Pending', 36.25);
+
+            INSERT INTO RoomServiceOrderItem (RoomServiceOrderItem_Id, RoomServiceOrder_Id, Name, Quantity, Price) VALUES
+                (1, 1, 'Classic cheeseburger', 2, 19.50),
+                (2, 1, 'Soft drink', 2, 3.75),
+                (3, 2, 'Seasonal pasta', 1, 17.50),
+                (4, 2, 'Chocolate cake', 2, 8.50),
+                (5, 3, 'Grilled chicken salad', 2, 18.00),
+                (6, 3, 'Bottled water', 2, 3.50),
+                (7, 4, 'Classic cheeseburger', 1, 19.50),
+                (8, 4, 'Grilled chicken salad', 1, 18.00),
+                (9, 4, 'Coffee or tea', 2, 3.50),
+                (10, 5, 'Seasonal pasta', 2, 17.50),
+                (11, 5, 'Bottled water', 1, 3.50),
+                (12, 6, 'Chocolate cake', 3, 8.50),
+                (13, 6, 'Coffee or tea', 2, 3.50),
+                (14, 6, 'Soft drink', 1, 3.75);
         "
         );
     }
