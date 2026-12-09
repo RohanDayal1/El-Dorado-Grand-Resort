@@ -144,6 +144,7 @@ public static class DatabaseInitializer
                 Facility_Id INTEGER NOT NULL,
                 Name TEXT NOT NULL,
                 Description TEXT,
+                PricePerPerson REAL NOT NULL CHECK (PricePerPerson >= 0),
                 DurationMinutes INTEGER NOT NULL CHECK (DurationMinutes > 0),
                 FOREIGN KEY (Facility_Id) REFERENCES Facility(Facility_Id) ON DELETE RESTRICT
             );
@@ -170,6 +171,7 @@ public static class DatabaseInitializer
                 StartTime TEXT NOT NULL,
                 EndTime TEXT NOT NULL,
                 PartySize INTEGER NOT NULL CHECK (PartySize > 0),
+                TotalCost REAL NOT NULL CHECK (TotalCost >= 0),
                 Status TEXT NOT NULL DEFAULT 'confirmed'
                     CHECK (Status IN ('confirmed','cancelled')),
                 CHECK (EndTime > StartTime),
@@ -266,9 +268,9 @@ public static class DatabaseInitializer
                 (2, 'Spa', 'Relaxation and wellness treatments', 20, '09:00', '20:00', 'First floor'),
                 (3, 'Restaurant', 'Breakfast, lunch and dinner', 20, '07:00', '23:00', 'Ground floor');
 
-            INSERT INTO Facility_Service (Facility_Service_Id, Facility_Id, Name, Description, DurationMinutes) VALUES
-                (1, 2, '60-minute massage', 'Relaxing full-body massage', 60),
-                (2, 2, '90-minute treatment', 'Extended spa and wellness treatment', 90);
+            INSERT INTO Facility_Service (Facility_Service_Id, Facility_Id, Name, Description, PricePerPerson, DurationMinutes) VALUES
+                (1, 2, '60-minute massage', 'Relaxing full-body massage', 110.00, 60),
+                (2, 2, '90-minute treatment', 'Extended spa and wellness treatment', 160.00, 90);
 
             INSERT INTO Activity
                 (Activity_Id, Name, Category, Description, PricePerPerson, DurationMinutes, Capacity, OpeningHours, Location) VALUES
@@ -286,9 +288,9 @@ public static class DatabaseInitializer
                     65.00, 480, 20, '08:00', 'Hotel lobby');
 
             INSERT INTO Facility_Reservation
-                (Facility_Reservation_Id, Account_Id, Reservation_Id, Facility_Id, Facility_Service_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES
-                (1, 2, 1, 2, 1, '2026-11-02', '10:00', '11:00', 2, 'confirmed'),
-                (2, 3, 2, 2, 2, '2026-11-10', '18:00', '19:30', 4, 'cancelled');
+                (Facility_Reservation_Id, Account_Id, Reservation_Id, Facility_Id, Facility_Service_Id, ReservationDate, StartTime, EndTime, PartySize, TotalCost, Status) VALUES
+                (1, 2, 1, 2, 1, '2026-11-02', '10:00', '11:00', 2, 220.00, 'confirmed'),
+                (2, 3, 2, 2, 2, '2026-11-10', '18:00', '19:30', 4, 640.00, 'cancelled');
 
             INSERT INTO Activity_Reservation
                 (Activity_Reservation_Id, Account_Id, Activity_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES

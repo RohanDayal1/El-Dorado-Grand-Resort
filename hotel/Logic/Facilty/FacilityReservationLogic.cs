@@ -72,6 +72,11 @@ public class FacilityReservationLogic
         return startTime.AddMinutes(durationMinutes);
     }
 
+    public decimal CalculateTotalCost(FacilityServiceModel service, int partySize)
+    {
+        return service.PricePerPerson * partySize;
+    }
+
     public List<FacilityReservationErrors> ValidatePartySize(
         int partySize, int adults, int children, int remainingCapacity)
     {
@@ -195,6 +200,7 @@ public class FacilityReservationLogic
             StartTime = startTime,
             EndTime = CalculateEndTime(startTime, service.DurationMinutes),
             PartySize = partySize,
+            TotalCost = CalculateTotalCost(service, partySize),
             Status = "confirmed",
             FacilityName = facility.Name,
             ServiceName = service.Name,

@@ -16,7 +16,7 @@ public static class FacilityReservationsAccess
                    Reservation_Id AS ReservationId, Facility_Id AS FacilityId,
                    Facility_Service_Id AS FacilityServiceId, ReservationDate,
                    ReservationDate || ' ' || StartTime AS StartTime,
-                   ReservationDate || ' ' || EndTime AS EndTime, PartySize, Status
+                   ReservationDate || ' ' || EndTime AS EndTime, PartySize, TotalCost, Status
             FROM Facility_Reservation
             WHERE Facility_Id = @FacilityId
               AND ReservationDate = @ReservationDate
@@ -42,7 +42,7 @@ public static class FacilityReservationsAccess
                    fr.Reservation_Id AS ReservationId, fr.Facility_Id AS FacilityId,
                    fr.Facility_Service_Id AS FacilityServiceId, fr.ReservationDate,
                    fr.ReservationDate || ' ' || fr.StartTime AS StartTime,
-                   fr.ReservationDate || ' ' || fr.EndTime AS EndTime, fr.PartySize, fr.Status,
+                   fr.ReservationDate || ' ' || fr.EndTime AS EndTime, fr.PartySize, fr.TotalCost, fr.Status,
                    f.Name AS FacilityName, fs.Name AS ServiceName
             FROM Facility_Reservation fr
             JOIN Reservation r ON r.Reservation_Id = fr.Reservation_Id
@@ -66,7 +66,7 @@ public static class FacilityReservationsAccess
                    Reservation_Id AS ReservationId, Facility_Id AS FacilityId,
                    Facility_Service_Id AS FacilityServiceId, ReservationDate,
                    ReservationDate || ' ' || StartTime AS StartTime,
-                   ReservationDate || ' ' || EndTime AS EndTime, PartySize, Status
+                   ReservationDate || ' ' || EndTime AS EndTime, PartySize, TotalCost, Status
             FROM Facility_Reservation
             WHERE Reservation_Id = @ReservationId
               AND Status = 'confirmed'
@@ -91,6 +91,7 @@ public static class FacilityReservationsAccess
                    fr.ReservationDate || ' ' || fr.StartTime AS StartTime,
                    fr.ReservationDate || ' ' || fr.EndTime AS EndTime,
                    fr.PartySize,
+                   fr.TotalCost,
                    fr.Status,
                    f.Name AS FacilityName,
                    fs.Name AS ServiceName
@@ -112,10 +113,10 @@ public static class FacilityReservationsAccess
             @"
             INSERT INTO Facility_Reservation
                 (Account_Id, Reservation_Id, Facility_Id, Facility_Service_Id,
-                 ReservationDate, StartTime, EndTime, PartySize, Status)
+                 ReservationDate, StartTime, EndTime, PartySize, TotalCost, Status)
             VALUES
                 (@AccountId, @ReservationId, @FacilityId, @FacilityServiceId,
-                 @ReservationDate, @StartTime, @EndTime, @PartySize, @Status);
+                 @ReservationDate, @StartTime, @EndTime, @PartySize, @TotalCost, @Status);
             SELECT last_insert_rowid();",
             new
             {
@@ -127,6 +128,7 @@ public static class FacilityReservationsAccess
                 StartTime = booking.StartTime.ToString("HH:mm"),
                 EndTime = booking.EndTime.ToString("HH:mm"),
                 booking.PartySize,
+                booking.TotalCost,
                 booking.Status,
             }
         );

@@ -95,7 +95,7 @@ public static class FacilitiesMenu
 
         foreach (FacilityServiceModel service in facilityServices)
         {
-            serviceNames.Add(service.Name);
+            serviceNames.Add($"{service.Name} | Per person: {service.PricePerPerson:C}");
         }
 
         int choice = ConsoleHelper.SelectionMenu(serviceNames, "AVAILABLE SERVICES", "Choose a service");

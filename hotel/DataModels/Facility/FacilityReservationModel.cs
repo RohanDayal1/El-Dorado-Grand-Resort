@@ -9,6 +9,7 @@ public class FacilityReservationModel
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
     public int PartySize { get; set; }
+    public decimal TotalCost { get; set; }
     public string Status { get; set; } = "confirmed";
     public string FacilityName { get; set; } = string.Empty;
     public string ServiceName { get; set; } = string.Empty;
