@@ -38,7 +38,7 @@ public static class StatisticsAccess
 
             SELECT Facility_Reservation_Id AS FacilityReservationId,
                    Reservation_Id AS ReservationId, Facility_Id AS FacilityId,
-                   Facility_Service_Id AS FacilityServiceId, Status
+                   Facility_Service_Id AS FacilityServiceId, ReservationDate, Status
             FROM Facility_Reservation;
 
             SELECT Facility_Service_Id AS FacilityServiceId, Facility_Id AS FacilityId, Name

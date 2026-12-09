@@ -1,12 +1,22 @@
 public class StatisticsLogic
 {
-    public ResortStatisticsModel GetResortStatistics(DateTime? today = null)
+    public ResortStatisticsModel GetResortStatistics(
+        DateTime? today = null, DateTime? startDate = null, DateTime? endDate = null)
     {
         DateTime reportDate = (today ?? DateTime.Today).Date;
         var data = StatisticsAccess.GetResortStatisticsData();
         var reservationsById = data.Reservations.ToDictionary(item => item.ReservationId);
-        var confirmedReservations = data.Reservations
+        var allConfirmedReservations = data.Reservations
             .Where(item => HasStatus(item.Status, "confirmed"))
+            .ToList();
+        var periodReservations = data.Reservations
+            .Where(item => IsInPeriod(item.CheckInDate, startDate, endDate))
+            .ToList();
+        var confirmedReservations = periodReservations
+            .Where(item => HasStatus(item.Status, "confirmed"))
+            .ToList();
+        var periodReviews = data.Reviews
+            .Where(review => IsInPeriod(review.CreatedAt, startDate, endDate))
             .ToList();
         var activeRoomIds = data.Rooms
             .Where(room => HasStatus(room.Status, "active"))
@@ -26,15 +36,16 @@ public class StatisticsLogic
         var confirmedFacilityBookings = data.FacilityReservations
             .Where(booking =>
                 HasStatus(booking.Status, "confirmed")
+                && IsInPeriod(booking.ReservationDate, startDate, endDate)
                 && reservationsById.TryGetValue(booking.ReservationId, out var reservation)
                 && HasStatus(reservation.Status, "confirmed")
             )
             .ToList();
 
-        int totalReservations = data.Reservations.Count;
-        int cancelledReservations = data.Reservations.Count(
+        int totalReservations = periodReservations.Count;
+        int cancelledReservations = periodReservations.Count(
             item => HasStatus(item.Status, "cancelled"));
-        int totalReviews = data.Reviews.Count;
+        int totalReviews = periodReviews.Count;
         decimal confirmedBookingValue = confirmedReservations.Sum(item => item.TotalCost);
         var serviceNames = data.FacilityServices.ToDictionary(
             service => service.FacilityServiceId,
@@ -53,6 +64,8 @@ public class StatisticsLogic
 
         return new ResortStatisticsModel
         {
+            StartDate = startDate,
+            EndDate = endDate,
             TotalReservations = totalReservations,
             ConfirmedReservations = confirmedReservations.Count,
             CancelledReservations = cancelledReservations,
@@ -63,13 +76,13 @@ public class StatisticsLogic
             OccupancyPercentage = activeRoomIds.Count == 0
                 ? 0
                 : occupiedRoomIds.Count * 100m / activeRoomIds.Count,
-            GuestsStayingToday = confirmedReservations
+            GuestsStayingToday = allConfirmedReservations
                 .Where(reservation => IsStayingOn(reservation, reportDate))
                 .Sum(GetGuestCount),
-            ArrivingGuestsToday = confirmedReservations
+            ArrivingGuestsToday = allConfirmedReservations
                 .Where(reservation => reservation.CheckInDate.Date == reportDate)
                 .Sum(GetGuestCount),
-            DepartingGuestsToday = confirmedReservations
+            DepartingGuestsToday = allConfirmedReservations
                 .Where(reservation => reservation.CheckOutDate.Date == reportDate)
                 .Sum(GetGuestCount),
             CancellationPercentage = totalReservations == 0
@@ -82,7 +95,7 @@ public class StatisticsLogic
             TotalReviews = totalReviews,
             AverageReviewRating = totalReviews == 0
                 ? 0
-                : (decimal)data.Reviews.Average(review => review.Rating),
+                : (decimal)periodReviews.Average(review => review.Rating),
             ConfirmedFacilityBookings = confirmedFacilityBookings.Count,
             MostBookedServiceName = mostBookedService?.Name,
             MostBookedServiceCount = mostBookedService?.Count ?? 0,
@@ -90,7 +103,7 @@ public class StatisticsLogic
                 .Select(rating => new RatingStatistics
                 {
                     Rating = rating,
-                    ReviewCount = data.Reviews.Count(review => review.Rating == rating),
+                    ReviewCount = periodReviews.Count(review => review.Rating == rating),
                 })
                 .ToList(),
             BookingsByFacility = data.Facilities
@@ -104,6 +117,31 @@ public class StatisticsLogic
                 .OrderBy(facility => facility.FacilityName)
                 .ToList(),
         };
+    }
+
+    public (DateTime StartDate, DateTime EndDate, string? Error) ValidateDateRange(
+        string startInput, string endInput)
+    {
+        if (!DateTime.TryParseExact(startInput.Trim(), "yyyy-MM-dd", null,
+                System.Globalization.DateTimeStyles.None, out DateTime startDate))
+            return (startDate, startDate, "Invalid start date. Use the format yyyy-MM-dd.");
+
+        if (!DateTime.TryParseExact(endInput.Trim(), "yyyy-MM-dd", null,
+                System.Globalization.DateTimeStyles.None, out DateTime endDate))
+            return (startDate, endDate, "Invalid end date. Use the format yyyy-MM-dd.");
+
+        if (endDate < startDate)
+            return (startDate, endDate, "The end date cannot be before the start date.");
+
+        return (startDate, endDate, null);
+    }
+
+    public static bool IsInPeriod(DateTime date, DateTime? startDate, DateTime? endDate)
+    {
+        if (startDate == null || endDate == null)
+            return true;
+
+        return date.Date >= startDate.Value.Date && date.Date <= endDate.Value.Date;
     }
 
     private static bool HasStatus(string? actual, string expected)

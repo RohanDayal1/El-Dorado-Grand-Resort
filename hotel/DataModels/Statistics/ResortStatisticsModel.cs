@@ -1,5 +1,7 @@
 public class ResortStatisticsModel
 {
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
     public int TotalReservations { get; set; }
     public int ConfirmedReservations { get; set; }
     public int CancelledReservations { get; set; }
