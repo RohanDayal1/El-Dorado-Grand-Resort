@@ -196,6 +196,8 @@ public static class FacilityReservationMenu
         int numberOfPeople
     )
     {
+        var bookingLogic = new FacilityReservationLogic();
+        decimal totalCost = bookingLogic.CalculateTotalCost(service, numberOfPeople);
         ConsoleHelper.ShowHeader("REVIEW YOUR FACILITY BOOKING");
         Console.WriteLine($"  Hotel reservation: {hotelReservation.ReservationCode}");
         Console.WriteLine($"  Facility:          {facility.Name}");
@@ -203,7 +205,9 @@ public static class FacilityReservationMenu
         Console.WriteLine($"  Duration:          {service.DurationMinutes} minutes");
         Console.WriteLine($"  Date:              {startTime:yyyy-MM-dd}");
         Console.WriteLine($"  Start time:        {startTime:HH:mm}");
-        Console.WriteLine($"  People:            {numberOfPeople}\n");
+        Console.WriteLine($"  People:            {numberOfPeople}");
+        Console.WriteLine($"  Price per person:  {service.PricePerPerson:C}");
+        Console.WriteLine($"  Total cost:        {totalCost:C}\n");
 
         while (true)
         {
@@ -227,6 +231,7 @@ public static class FacilityReservationMenu
         Console.WriteLine($"    Date:              {booking.ReservationDate:yyyy-MM-dd}");
         Console.WriteLine($"    Start time:        {booking.StartTime:HH:mm}");
         Console.WriteLine($"    People:            {booking.PartySize}");
+        Console.WriteLine($"    Total cost:        {booking.TotalCost:C}");
         Console.WriteLine($"    Status:            {booking.Status}\n");
     }
 
@@ -260,6 +265,7 @@ public static class FacilityReservationMenu
         details += $"    Date:              {booking.ReservationDate:yyyy-MM-dd}\n";
         details += $"    Start time:        {booking.StartTime:HH:mm}\n";
         details += $"    People:            {booking.PartySize}\n";
+        details += $"    Total cost:        {booking.TotalCost:C}\n";
         details += $"    Status:            {booking.Status}\n";
 
         return details;

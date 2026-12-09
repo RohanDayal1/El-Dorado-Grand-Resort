@@ -112,6 +112,7 @@ public static class ReservationOverview
                     $"  Date: {facility.ReservationDate:yyyy-MM-dd}  |  Time: {facility.StartTime:HH:mm}-{facility.EndTime:HH:mm}"
                 );
                 Console.WriteLine($"  Party size: {facility.PartySize}  |  Status: {facility.Status}");
+                Console.WriteLine($"  Total cost: {facility.TotalCost:C}");
                 Console.WriteLine();
             }
         }

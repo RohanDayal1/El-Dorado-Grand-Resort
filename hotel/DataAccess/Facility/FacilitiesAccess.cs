@@ -43,7 +43,7 @@ public static class FacilitiesAccess
             .Query<FacilityServiceModel>(
                 @"
             SELECT Facility_Service_Id AS FacilityServiceId, Facility_Id AS FacilityId,
-                   Name, Description, DurationMinutes
+                   Name, Description, PricePerPerson, DurationMinutes
             FROM Facility_Service
             WHERE Facility_Id = @FacilityId
             ORDER BY DurationMinutes, Facility_Service_Id;",
@@ -59,7 +59,7 @@ public static class FacilitiesAccess
         return connection.QueryFirstOrDefault<FacilityServiceModel>(
             @"
             SELECT Facility_Service_Id AS FacilityServiceId, Facility_Id AS FacilityId,
-                   Name, Description, DurationMinutes
+                   Name, Description, PricePerPerson, DurationMinutes
             FROM Facility_Service
             WHERE Facility_Service_Id = @ServiceId;",
             new { ServiceId = serviceId }

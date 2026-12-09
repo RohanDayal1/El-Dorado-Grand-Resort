@@ -29,6 +29,7 @@ public class FacilityReservationTest
         FacilityServiceId = 1,
         FacilityId = 2,
         Name = "Massage",
+        PricePerPerson = 110m,
         DurationMinutes = 60,
     };
     private readonly DateTime now = new DateTime(2027, 3, 11, 8, 0, 0);
