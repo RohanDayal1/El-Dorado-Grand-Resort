@@ -81,6 +81,7 @@ public static class DatabaseInitializer
                 TotalCost REAL NOT NULL DEFAULT 0,
                 Status TEXT NOT NULL DEFAULT 'confirmed'
                     CHECK (Status IN ('confirmed','cancelled')),
+                PointsUsed INTEGER NOT NULL DEFAULT 0,
                 CHECK (CheckOutDate > CheckInDate),
                 FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT
             );

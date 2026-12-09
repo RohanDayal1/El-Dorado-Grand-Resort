@@ -19,19 +19,24 @@ public static class Menu
 				signedInAccount == null ? "Login" : "My home",
 				signedInAccount == null ? "Register" : "Log out",
 				signedInAccount == null ? "Make a reservation (guest checkout)" : "View my reservations",
-				signedInAccount == null ? "Reservation overview (email + code)" : "Make a reservation"
+				signedInAccount == null ? "Reservation overview (email + code)" : "Make a reservation",
 			};
 			
 			if (signedInAccount != null)
 			{
 				options.Add("Room Service");
 				options.Add("Activities");
+				options.Add("Loyalty program");
 				options.Add("Account settings");
 			}
 
 			if (new AdminLogic().IsAdmin(signedInAccount))
 			{
 				options.Add("Admin menu");
+			}
+			else
+			{
+				options.Add("Floor plan");
 			}
 
 			options.Add("Exit");
@@ -116,8 +121,7 @@ public static class Menu
 					}
 					else
 					{
-						Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
-						running = false;
+						AdminMenu.ShowFloorPlanNonAdmin();
 					}
 					break;
 				case 8:
@@ -125,25 +129,35 @@ public static class Menu
 					{
 						ActivitiesMenu.Start(signedInAccount);
 					}
-					break;
-				case 9:
-					if (signedInAccount != null)
-					{
-						AccountSettingsMenu.Start(signedInAccount);
-					}
-					break;
-				case 10:
-					if (new AdminLogic().IsAdmin(signedInAccount))
-					{
-						AdminMenu.StartAdminMenu(signedInAccount);
-					}
 					else
 					{
 						Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 						running = false;
 					}
 					break;
+				case 9:
+					if (signedInAccount != null)
+					{
+						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
+					}
+					break;
+				case 10:
+					if (signedInAccount != null)
+					{
+						AccountSettingsMenu.Start(signedInAccount);
+					}
+					break;
 				case 11:
+					if (new AdminLogic().IsAdmin(signedInAccount))
+					{
+						AdminMenu.StartAdminMenu(signedInAccount);
+					}
+					else
+					{
+						AdminMenu.ShowFloorPlanNonAdmin();
+					}
+					break;
+				case 12:
 					Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 					running = false;
 					break;

@@ -138,7 +138,8 @@ public class ReservationLogic
             children,
             selectedRooms,
             today,
-            false
+            false,
+            0
         );
     }
 
@@ -149,7 +150,8 @@ public class ReservationLogic
         int adults,
         int children,
         List<ReservationRoomModel> selectedRooms,
-        DateTime today
+        DateTime today,
+        int pointsUsed
     )
     {
         UserModel user =
@@ -164,7 +166,8 @@ public class ReservationLogic
             children,
             selectedRooms,
             today,
-            true
+            true,
+            pointsUsed
         );
     }
 
@@ -176,7 +179,8 @@ public class ReservationLogic
         int children,
         List<ReservationRoomModel> selectedRooms,
         DateTime today,
-        bool useExistingUser
+        bool useExistingUser,
+        int pointsUsed
     )
     {
         List<RoomModel> availableRooms = RoomsAccess.GetAvailableRooms(checkInDate, checkOutDate);
@@ -211,8 +215,9 @@ public class ReservationLogic
             CheckOutDate = checkOutDate.Date,
             Adults = adults,
             Children = children,
-            TotalCost = cost,
+            TotalCost = cost - new LoyaltyLogic().CalculatePointsDiscount(pointsUsed),
             Status = "confirmed",
+            PointsUsed = pointsUsed
         };
 
         reservation.ReservationId = useExistingUser
@@ -265,6 +270,9 @@ public class ReservationLogic
         List<RoomTypeModel> selectedTypes = GetSelectedRoomTypes(selectedRooms, availableRooms, roomTypes);
 
         reservation.TotalCost = CalculateTotalCost(reservation.CheckInDate, reservation.CheckOutDate, selectedTypes);
+        reservation.PointsUsed = new LoyaltyLogic().LimitPointsToCost(reservation.PointsUsed, reservation.TotalCost);
+        decimal discount = new LoyaltyLogic().CalculatePointsDiscount(reservation.PointsUsed);
+        reservation.TotalCost -= discount;
 
         ReservationsAccess.UpdateReservation(reservation, selectedRooms);
     }
