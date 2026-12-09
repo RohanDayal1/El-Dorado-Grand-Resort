@@ -48,7 +48,7 @@ public static class DatabaseInitializer
                 Account_Id INTEGER PRIMARY KEY,
                 User_Id INTEGER NOT NULL UNIQUE,
                 Password TEXT NOT NULL,
-                Role TEXT NOT NULL DEFAULT 'guest' CHECK (Role IN ('guest','admin')),
+                Role TEXT NOT NULL DEFAULT 'guest' CHECK (Role IN ('guest', 'receptionist', 'service_staff', 'resort_manager')),
                 FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT
             );
 
@@ -214,7 +214,7 @@ public static class DatabaseInitializer
 
             -- User 7 has a room reservation without an account.
             INSERT INTO Account (Account_Id, User_Id, Password, Role) VALUES
-                (1, 1, 'admin123', 'admin'),
+                (1, 1, 'admin123', 'resort_manager'),
                 (2, 2, 'test123', 'guest'),
                 (3, 3, 'test123', 'guest'),
                 (4, 4, 'test123', 'guest'),

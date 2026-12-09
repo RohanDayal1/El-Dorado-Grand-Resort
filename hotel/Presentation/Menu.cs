@@ -17,28 +17,69 @@ public static class Menu
 				"Our facilities",
 				"Contact us",
 				signedInAccount == null ? "Login" : "My home",
-				signedInAccount == null ? "Register" : "Log out",
-				signedInAccount == null ? "Make a reservation (guest checkout)" : "View my reservations",
-				signedInAccount == null ? "Reservation overview (email + code)" : "Make a reservation",
+				signedInAccount == null ? "Register" : "Log out"
 			};
-			
-			if (signedInAccount != null)
-			{
-				options.Add("Room Service");
-				options.Add("Activities");
-				options.Add("Loyalty program");
-				options.Add("Account settings");
-			}
 
-			if (new AdminLogic().IsAdmin(signedInAccount))
+			int viewReservationsChoice = -1;
+			int makeReservationChoice = -1;
+			int roomServiceChoice = -1;
+			int activitiesChoice = -1;
+			int loyaltyChoice = -1;
+			int accountSettingsChoice = -1;
+			int roleMenuChoice = -1;
+			int floorPlanChoice = -1;
+
+			if (signedInAccount == null)
 			{
-				options.Add("Admin menu");
+				viewReservationsChoice = options.Count;
+				options.Add("Make a reservation (guest checkout)");
+
+				makeReservationChoice = options.Count;
+				options.Add("Reservation overview (email + code)");
+			}
+			else if (signedInAccount.Role == "guest" || signedInAccount.Role == "resort_manager")
+			{
+				viewReservationsChoice = options.Count;
+				options.Add("View my reservations");
+
+				makeReservationChoice = options.Count;
+				options.Add("Make a reservation");
+
+				roomServiceChoice = options.Count;
+				options.Add("Room Service");
+
+				activitiesChoice = options.Count;
+				options.Add("Activities");
+
+				loyaltyChoice = options.Count;
+				options.Add("Loyalty program");
+
+				accountSettingsChoice = options.Count;
+				options.Add("Account settings");
+
+				if (signedInAccount.Role == "resort_manager")
+				{
+					roleMenuChoice = options.Count;
+					options.Add("Admin menu");
+				}
+			}
+			else if (signedInAccount.Role == "receptionist")
+			{
+				roleMenuChoice = options.Count;
+				options.Add("Receptionist menu");
+			}
+			else if (signedInAccount.Role == "service_staff")
+			{
+				roleMenuChoice = options.Count;
+				options.Add("Service Staff menu");
 			}
 			else
 			{
+				floorPlanChoice = options.Count;
 				options.Add("Floor plan");
 			}
 
+			int exitChoice = options.Count;
 			options.Add("Exit");
 
 			int choice = ConsoleHelper.SelectionMenu(options, "MAIN MENU");
@@ -94,72 +135,69 @@ public static class Menu
 						new AccountsLogic().Logout();
 					}
 					break;
-				case 5:
-					if (signedInAccount == null)
+				default:
+					if (choice == viewReservationsChoice)
 					{
-						ReservationMenu.Start();
+						if (signedInAccount == null)
+						{
+							ReservationMenu.Start();
+						}
+						else
+						{
+							ReservationPresentation.ShowReservations(signedInAccount);
+						}
 					}
-					else
+					else if (choice == makeReservationChoice)
 					{
-						ReservationPresentation.ShowReservations(signedInAccount);
+						if (signedInAccount == null)
+						{
+							ReservationOverview.LookupReservation();
+						}
+						else
+						{
+							ReservationMenu.Start(signedInAccount);
+						}
 					}
-					break;
-				case 6:
-					if (signedInAccount == null)
-					{
-						ReservationOverview.LookupReservation();
-					}
-					else
-					{
-						ReservationMenu.Start(signedInAccount);
-					}
-					break;
-				case 7:
-					if (signedInAccount != null)
+					else if (choice == roomServiceChoice)
 					{
 						RoomService.Start(signedInAccount);
 					}
-					else
-					{
-						AdminMenu.ShowFloorPlanNonAdmin();
-					}
-					break;
-				case 8:
-					if (signedInAccount != null)
+					else if (choice == activitiesChoice)
 					{
 						ActivitiesMenu.Start(signedInAccount);
 					}
-					else
+					else if (choice == loyaltyChoice)
+					{
+						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
+					}
+					else if (choice == accountSettingsChoice)
+					{
+						AccountSettingsMenu.Start(signedInAccount);
+					}
+					else if (choice == roleMenuChoice)
+					{
+						if (signedInAccount?.Role == "resort_manager")
+						{
+							AdminMenu.StartAdminMenu(signedInAccount);
+						}
+						else if (signedInAccount?.Role == "receptionist")
+						{
+							ReceptionistMenu.Start(signedInAccount);
+						}
+						else if (signedInAccount?.Role == "service_staff")
+						{
+							ServiceStaffMenu.Start(signedInAccount);
+						}
+					}
+					else if (choice == floorPlanChoice)
+					{
+						AdminMenu.ShowFloorPlanNonAdmin();
+					}
+					else if (choice == exitChoice)
 					{
 						Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
 						running = false;
 					}
-					break;
-				case 9:
-					if (signedInAccount != null)
-					{
-						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
-					}
-					break;
-				case 10:
-					if (signedInAccount != null)
-					{
-						AccountSettingsMenu.Start(signedInAccount);
-					}
-					break;
-				case 11:
-					if (new AdminLogic().IsAdmin(signedInAccount))
-					{
-						AdminMenu.StartAdminMenu(signedInAccount);
-					}
-					else
-					{
-						AdminMenu.ShowFloorPlanNonAdmin();
-					}
-					break;
-				case 12:
-					Console.WriteLine("\nThank you for visiting El Dorado Grand Resort. See you soon!");
-					running = false;
 					break;
 			}
 		}
@@ -285,12 +323,9 @@ public static class Menu
 		Console.WriteLine();
 
 		RegisterMenu.Register();
-		
+
 		ReturnPrompt();
 	}
-
-
-		
 
 	private static void ReturnPrompt()
 	{

@@ -75,20 +75,29 @@ public static class RoomServiceAccess
         return _connection.Query<RoomServiceModel>(sql).ToList();
     }
 
+    public static bool UpdateOrderStatus(int orderId, string status)
+    {
+        string sql = "UPDATE RoomServiceOrder SET Status = @Status WHERE RoomServiceOrder_Id = @OrderId";
+
+        return _connection.Execute(sql, new { OrderId = orderId, Status = status }) > 0;
+    }
+
     public static List<RoomServiceOrderModel> GetAllOrders()
     {
-        string sql = "SELECT RoomServiceOrder_Id AS Id, Reservation_Id AS ReservationId, RoomNumber, OrderDate AS Date, Status, TotalPrice AS Total FROM RoomServiceOrder";
+        string sql = "SELECT RoomServiceOrder_Id AS Id, Reservation_Id AS ReservationId, RoomNumber, OrderDate AS Date, Status, TotalPrice AS Total FROM RoomServiceOrder ORDER BY OrderDate DESC";
+
         List<RoomServiceOrderModel> orders = _connection.Query<RoomServiceOrderModel>(sql).ToList();
 
-        foreach(RoomServiceOrderModel order in orders)
+        foreach (RoomServiceOrderModel order in orders)
         {
-            string itemsql = "SELECT RoomServiceOrderItem_Id AS Id, RoomServiceOrder_Id AS OrderId, Name, Quantity, Price FROM RoomServiceOrderItem WHERE RoomServiceOrder_Id = @OrderId";
-            order.Items = _connection.Query<RoomServiceOrderItemModel>(itemsql, new { OrderId = order.Id }).ToList();
+            string itemSql = "SELECT RoomServiceOrderItem_Id AS Id, RoomServiceOrder_Id AS OrderId, Name, Quantity, Price FROM RoomServiceOrderItem WHERE RoomServiceOrder_Id = @OrderId";
+
+            order.Items = _connection.Query<RoomServiceOrderItemModel>(itemSql, new { OrderId = order.Id }).ToList();
         }
 
         return orders;
     }
-
+  
     public static void UpdateStatus(int orderId, string status)
     {
         string sql = "UPDATE RoomServiceOrder SET Status = @Status WHERE RoomServiceOrder_Id = @OrderId";

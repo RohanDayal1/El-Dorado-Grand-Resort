@@ -88,4 +88,30 @@ public class AccountsLogic
         return true;
 
     }
+
+    public static List<AccountModel> GetAllAccounts()
+    {
+        return AccountsAccess.GetAllAccounts();
+    }
+
+    public static bool IsValidRole(string role)
+    {
+        List<string> roles = ["guest", "receptionist", "service_staff", "resort_manager"];
+        return roles.Contains(role);
+    }
+
+    public static bool ChangeRole(int accountId, string role)
+    {
+        if (!IsValidRole(role))
+            return false;
+
+        if (CurrentAccount == null || CurrentAccount.Role != "resort_manager")
+            return false;
+
+        if (CurrentAccount.Id == accountId)
+            return false;
+
+        AccountsAccess.ChangeRole(accountId, role);
+        return true;
+    }
 }
