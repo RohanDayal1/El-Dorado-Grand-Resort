@@ -24,7 +24,10 @@ public static class Menu
 			int makeReservationChoice = -1;
 			int roomServiceChoice = -1;
 			int activitiesChoice = -1;
+			int loyaltyChoice = -1;
+			int accountSettingsChoice = -1;
 			int roleMenuChoice = -1;
+			int floorPlanChoice = -1;
 
 			if (signedInAccount == null)
 			{
@@ -48,6 +51,12 @@ public static class Menu
 				activitiesChoice = options.Count;
 				options.Add("Activities");
 
+				loyaltyChoice = options.Count;
+				options.Add("Loyalty program");
+
+				accountSettingsChoice = options.Count;
+				options.Add("Account settings");
+
 				if (signedInAccount.Role == "resort_manager")
 				{
 					roleMenuChoice = options.Count;
@@ -63,6 +72,11 @@ public static class Menu
 			{
 				roleMenuChoice = options.Count;
 				options.Add("Service Staff menu");
+			}
+			else
+			{
+				floorPlanChoice = options.Count;
+				options.Add("Floor plan");
 			}
 
 			int exitChoice = options.Count;
@@ -152,6 +166,14 @@ public static class Menu
 					{
 						ActivitiesMenu.Start(signedInAccount);
 					}
+					else if (choice == loyaltyChoice)
+					{
+						LoyaltyMenu.ShowLoyaltyPoints(signedInAccount);
+					}
+					else if (choice == accountSettingsChoice)
+					{
+						AccountSettingsMenu.Start(signedInAccount);
+					}
 					else if (choice == roleMenuChoice)
 					{
 						if (signedInAccount?.Role == "resort_manager")
@@ -166,6 +188,10 @@ public static class Menu
 						{
 							ServiceStaffMenu.Start(signedInAccount);
 						}
+					}
+					else if (choice == floorPlanChoice)
+					{
+						AdminMenu.ShowFloorPlanNonAdmin();
 					}
 					else if (choice == exitChoice)
 					{
