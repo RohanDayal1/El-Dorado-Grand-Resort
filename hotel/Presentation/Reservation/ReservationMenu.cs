@@ -96,13 +96,58 @@ public static class ReservationMenu
         decimal cost = logic.CalculateTotalCost(
             dates.Value.CheckInDate, dates.Value.CheckOutDate, selectedTypes);
 
+        int pointsToUse = 0;
+        if (account != null)
+        {
+            var loyalty = new LoyaltyLogic();
+            var userReservations = loyalty.GetReservationsForUser(account.UserId);
+            int balance = loyalty.GetPointBalance(userReservations, today);
+            
+            if (balance > 0)
+            {
+                Console.WriteLine();
+                Console.WriteLine($"  Current point balance: {balance} ({balance / 10m:C})");
+                while (true)
+                {
+                    int? amount = ReservationInput.ReadInt("How many points do you want to use? (0 for none): ");
+                    if (amount == null)
+                    {
+                        break;
+                    }
+
+                    var pointErrors = LoyaltyPointValidator.ValidatePointsToUse(amount.Value, balance, cost);
+                    if (pointErrors.Count > 0)
+                    {
+                        foreach (var error in pointErrors)
+                        {
+                            string errorMessage = error switch
+                                                        {
+                                                            LoyaltyErrors.NegativePoints => "Negative points, please try again",
+                                                            LoyaltyErrors.NotEnoughPoints => "You don't have enough points",
+                                                            LoyaltyErrors.PointsExceedTotalCost => "Points exceed total cost",
+                                                            _ => "Please check your input and try again."
+                                                        };
+                            Console.WriteLine(errorMessage);
+                        }
+                        ConsoleHelper.Pause();
+                        continue;
+                    }
+                    pointsToUse = amount.Value;
+                    break;
+                }
+            }
+        }
+        decimal discount = new LoyaltyLogic().CalculatePointsDiscount(pointsToUse);
+        
+
         var draft = new ReservationModel
         {
             CheckInDate = dates.Value.CheckInDate,
             CheckOutDate = dates.Value.CheckOutDate,
             Adults = counts.Value.Adults,
             Children = counts.Value.Children,
-            TotalCost = cost,
+            TotalCost = cost - discount,
+            PointsUsed = pointsToUse
         };
         if (!ShowReview(user, draft, rooms.SelectedRooms, rooms.AvailableRooms, rooms.RoomTypes))
         {
@@ -132,7 +177,8 @@ public static class ReservationMenu
                         draft.Adults,
                         draft.Children,
                         rooms.SelectedRooms,
-                        today
+                        today,
+                        draft.PointsUsed
                     );
         }
         catch (Exception)
@@ -239,7 +285,22 @@ public static class ReservationMenu
         Console.WriteLine();
         RoomSelectionMenu.ShowSelectedRooms(selectedRooms, availableRooms, roomTypes, reservation.CheckInDate, reservation.CheckOutDate);
 
-        Console.WriteLine($"\n  Total: {reservation.TotalCost:C}");
+        if (reservation.PointsUsed > 0)
+        {
+            decimal discount = new LoyaltyLogic().CalculatePointsDiscount(reservation.PointsUsed);
+            decimal originalTotal = reservation.TotalCost + discount;
+
+            Console.WriteLine();
+            Console.WriteLine($"  Original total:    {originalTotal:C}");
+            Console.WriteLine($"  Points used:       {reservation.PointsUsed}");
+            Console.WriteLine($"  discount:         -{discount:C}");
+            Console.WriteLine("-----------------------------");
+            Console.WriteLine($"  New total:         {reservation.TotalCost:C}");
+        }
+        else
+        {
+            Console.WriteLine($"\n  Total: {reservation.TotalCost:C}");
+        }
 
         while (true)
         {

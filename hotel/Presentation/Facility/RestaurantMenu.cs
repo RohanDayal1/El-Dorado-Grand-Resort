@@ -1,5 +1,3 @@
-using System.Globalization;
-
 public static class RestaurantMenu
 {
     private const int NameWidth = 24;
@@ -41,7 +39,7 @@ public static class RestaurantMenu
         Console.WriteLine($"  +{new string('-', NameWidth + 2)}+{new string('-', DescriptionWidth + 2)}+{new string('-', PriceWidth + 2)}+");
         foreach (var item in items)
         {
-            string price = item.Price.ToString("0.00", CultureInfo.InvariantCulture);
+            string price = item.Price.ToString("0.00");
             Console.WriteLine(
                 $"  | {item.Name,-NameWidth} | {item.Description,-DescriptionWidth} | {"€" + price,PriceWidth} |"
             );

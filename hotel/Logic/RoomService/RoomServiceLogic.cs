@@ -24,7 +24,7 @@ public class RoomServiceLogic
     {
         return new List<RoomServiceModel>
         {
-            new RoomServiceModel("Room cleaning", "Request room cleaning", 0, 0)
+            new RoomServiceModel("Room cleaning", "Request room cleaning", 0, 0, false)
         };
     }
 
@@ -34,6 +34,16 @@ public class RoomServiceLogic
         {
             new RoomServiceModel("Extra towels", "Request fresh towels for your room", 0, 0)
         };
+    }
+
+    public List<RoomServiceOrderModel> GetAllOrders()
+    {
+        return RoomServiceAccess.GetAllOrders();
+    }
+
+    public void UpdateStatus(int orderId, string status)
+    {
+        RoomServiceAccess.UpdateStatus(orderId, status);
     }
 
     public bool ValidateOrder(List<RoomServiceModel> items)

@@ -24,7 +24,7 @@ public static class ReservationsAccess
         return connection.Query<ReservationModel>(
             @"
             SELECT Reservation_Id AS ReservationId, ReservationCode, User_Id AS UserId,
-                   CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status
+                   CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed
             FROM Reservation
             WHERE User_Id = @UserId
             AND Status = 'confirmed'
@@ -125,9 +125,9 @@ public static class ReservationsAccess
         int reservationId = connection.QuerySingle<int>(
             @"
             INSERT INTO Reservation
-                (ReservationCode, User_Id, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status)
+                (ReservationCode, User_Id, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed)
             VALUES
-                (@ReservationCode, @UserId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status);
+                (@ReservationCode, @UserId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status, @PointsUsed);
             SELECT last_insert_rowid();",
             new
             {
@@ -139,6 +139,7 @@ public static class ReservationsAccess
                 reservation.Children,
                 reservation.TotalCost,
                 reservation.Status,
+                reservation.PointsUsed
             },
             transaction
         );
@@ -179,7 +180,7 @@ public static class ReservationsAccess
     {
         using var connection = DatabaseInitializer.Connect();
 
-        string sql = "UPDATE Reservation SET CheckOutDate = @CheckOutDate, TotalCost = @TotalCost WHERE Reservation_Id = @ReservationId";
+        string sql = "UPDATE Reservation SET CheckOutDate = @CheckOutDate, TotalCost = @TotalCost, PointsUsed = @PointsUsed WHERE Reservation_Id = @ReservationId";
         connection.Execute(sql, reservation);
 
         sql = "DELETE FROM Reservation_Room WHERE Reservation_Id = @ReservationId";

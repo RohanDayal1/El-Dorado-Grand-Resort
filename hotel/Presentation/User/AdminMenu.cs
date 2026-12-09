@@ -25,7 +25,8 @@ public static class AdminMenu
                 "Cancel an existing reservation",
                 "Open Room Menu",
                 "View reviews",
-                "View resort statistics"
+                "View resort statistics",
+                "View roomservice requests"
             };
 
             int choice = ConsoleHelper.SelectionMenu(options, "ADMIN MENU");
@@ -62,6 +63,10 @@ public static class AdminMenu
                 case 8:
                     StatisticsMenu.Start(account);
                     break;
+                case 8:
+                    AdminRoomserviceManagement.Start();
+                    continue;
+
             }
 
             if (viewadminmenu)
@@ -294,9 +299,26 @@ public static class AdminMenu
             Console.WriteLine("not a valid date");
             return;
         }
-        
-        string result = new AdminLogic().EditReservation(rCode, newCheckInDate, newCheckOutDate);
-        Console.WriteLine(result);
+
+        List<AdminReservationErrors> errors = new AdminLogic().EditReservation(rCode, newCheckInDate, newCheckOutDate);
+        if (errors.Count == 0)
+        {
+            Console.WriteLine("Reservation updated");
+            return;
+        }
+
+        foreach (var error in errors)
+        {
+            string message = error switch
+            {
+                AdminReservationErrors.ReservationNotFound => "Reservation doesn't exist",
+                AdminReservationErrors.InvalidDates => "Invalid dates",
+                AdminReservationErrors.ReservationCancelled => "Reservation is cancelled, cannot edit reservation",
+                AdminReservationErrors.NoRoomAvailable => "No room of this type is available on these dates",
+                _ => "Please check your input and try again."
+            };
+            Console.WriteLine(message);
+        }
     }
 
     public static void ShowCancelReservation()
@@ -308,8 +330,24 @@ public static class AdminMenu
             return;
         }
 
-        string result = new AdminLogic().CancelReservation(rCode);
-        Console.WriteLine(result);
+        List<AdminReservationErrors> errors = new AdminLogic().CancelReservation(rCode);
+
+        if (errors.Count == 0)
+        {
+            Console.WriteLine("Reservation cancelled");
+            return;
+        }
+
+        foreach (var error in errors)
+        {
+            string message = error switch
+            {
+                AdminReservationErrors.ReservationNotFound => "Reservation doesn't exist",
+                AdminReservationErrors.ReservationCancelled => "Reservation already cancelled",
+                _ => "Please check your input and try again."
+            };
+            Console.WriteLine(message);
+        }
     }
 
     public static void ShowAllRooms()
@@ -789,6 +827,23 @@ public static class AdminMenu
     {
         Console.WriteLine();
         List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan();
+
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("Green: Available");
+        Console.ResetColor();
+
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.WriteLine("Yellow: Reserved");
+        Console.ResetColor();
+
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Red: Occupied today");
+        Console.ResetColor();
+
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.WriteLine("Gray: Maintenance");
+        Console.ResetColor();
+
         for (int floor = 4; floor >= 1; floor--)
         {
             List<RoomDetailModel> floorRooms = [];
@@ -865,5 +920,46 @@ public static class AdminMenu
             Console.WriteLine($"Availability: {chosenRoom.RoomAvailability}");
             Console.WriteLine();
         }
+    }
+
+    public static void ShowFloorPlanNonAdmin()
+    {
+        Console.WriteLine();
+        List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan();
+
+        for (int floor = 4; floor >= 1; floor--)
+        {
+            List<RoomDetailModel> floorRooms = [];
+            foreach (var room in rooms)
+            {
+                if (room.RoomNumber / 100 == floor)
+                {
+                    floorRooms.Add(room);
+                }
+            }
+
+            Console.Write("-----");
+            foreach (var room in floorRooms)
+            {
+                Console.Write("-------");
+            }
+            Console.WriteLine("-");
+
+            Console.Write($"| F{floor} ");
+            foreach (var room in floorRooms)
+            {
+                Console.Write("|  ");
+                Console.Write($"{room.RoomNumber} ");
+            }
+            Console.WriteLine("|");
+
+            Console.Write("-----");
+            foreach (var room in floorRooms)
+            {
+                Console.Write("-------");
+            }
+            Console.WriteLine("-");
+        }
+        ConsoleHelper.WaitForEnter();
     }
 }

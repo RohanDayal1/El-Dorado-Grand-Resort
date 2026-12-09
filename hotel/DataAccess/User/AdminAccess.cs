@@ -57,7 +57,8 @@ public static class AdminAccess
                             Adults,
                             Children,
                             TotalCost,
-                            Status
+                            Status,
+                            PointsUsed
                             FROM Reservation
                             INNER JOIN User ON Reservation.User_Id = User.User_Id
                             WHERE ReservationCode = @reservationCode";
@@ -82,7 +83,8 @@ public static class AdminAccess
         const string sql = @"UPDATE Reservation 
                     SET CheckInDate = @CheckInDate, 
                     CheckOutDate = @CheckOutDate,
-                    TotalCost = @TotalCost
+                    TotalCost = @TotalCost,
+                    PointsUsed = @PointsUsed
                     WHERE Reservation_Id = @ReservationId";
         connection.Execute(sql, 
         new
@@ -90,6 +92,7 @@ public static class AdminAccess
             CheckInDate = reservation.CheckInDate.ToString("yyyy-MM-dd"),
             CheckOutDate = reservation.CheckOutDate.ToString("yyyy-MM-dd"),
             reservation.TotalCost,
+            reservation.PointsUsed,
             reservation.ReservationId
         }, transaction);
 
