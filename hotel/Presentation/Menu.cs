@@ -14,10 +14,7 @@ public static class Menu
 			List<string> options = new List<string>
 			{
 				"About us",
-				"Our facilities",
-				"Contact us",
-				signedInAccount == null ? "Login" : "My home",
-				signedInAccount == null ? "Register" : "Log out"
+				"Our facilities"
 			};
 
 			int viewReservationsChoice = -1;
@@ -31,31 +28,28 @@ public static class Menu
 
 			if (signedInAccount == null)
 			{
-				viewReservationsChoice = options.Count;
+				makeReservationChoice = options.Count;
 				options.Add("Make a reservation (guest checkout)");
 
-				makeReservationChoice = options.Count;
+				viewReservationsChoice = options.Count;
 				options.Add("Reservation overview (email + code)");
 			}
 			else if (signedInAccount.Role == "guest" || signedInAccount.Role == "resort_manager")
 			{
-				viewReservationsChoice = options.Count;
-				options.Add("View my reservations");
-
 				makeReservationChoice = options.Count;
 				options.Add("Make a reservation");
 
-				roomServiceChoice = options.Count;
-				options.Add("Room Service");
+				viewReservationsChoice = options.Count;
+				options.Add("View my reservations");
 
 				activitiesChoice = options.Count;
 				options.Add("Activities");
 
+				roomServiceChoice = options.Count;
+				options.Add("Room Service");
+
 				loyaltyChoice = options.Count;
 				options.Add("Loyalty program");
-
-				accountSettingsChoice = options.Count;
-				options.Add("Account settings");
 
 				if (signedInAccount.Role == "resort_manager")
 				{
@@ -79,6 +73,21 @@ public static class Menu
 				options.Add("Floor plan");
 			}
 
+			int contactChoice = options.Count;
+			options.Add("Contact us");
+
+			int homeChoice = options.Count;
+			options.Add(signedInAccount == null ? "Login" : "My home");
+
+			if (signedInAccount?.Role == "guest" || signedInAccount?.Role == "resort_manager")
+			{
+				accountSettingsChoice = options.Count;
+				options.Add("Account settings");
+			}
+
+			int registerOrLogoutChoice = options.Count;
+			options.Add(signedInAccount == null ? "Register" : "Log out");
+
 			int exitChoice = options.Count;
 			options.Add("Exit");
 
@@ -98,49 +107,12 @@ public static class Menu
 				case 1:
 					FacilitiesMenu.Start(signedInAccount);
 					break;
-				case 2:
-					ShowPage("CONTACT US", new[]
-					{
-						"Our team will be happy to help you.",
-						"",
-						"Email:   info@eldoradograndresort.com",
-						"Resort:  El Dorado Grand Resort",
-						"Address:  123 Paradise Road, Beach City, Country",
-						"Phone:   +1 (555) 123-4567"
-					});
-					break;
-				case 3:
-					if (signedInAccount == null)
-					{
-						signedInAccount = Login();
-						if (signedInAccount != null)
-						{
-							ShowMemberHome(signedInAccount);
-						}
-					}
-					else
-					{
-						ShowMemberHome(signedInAccount);
-					}
-					break;
-				case 4:
-					if (signedInAccount == null)
-					{
-						Register();
-					}
-					else
-					{
-						Console.WriteLine($"\n  You have been logged out, {signedInAccount.FirstName} {signedInAccount.LastName}.");
-						signedInAccount = null;
-						new AccountsLogic().Logout();
-					}
-					break;
 				default:
 					if (choice == viewReservationsChoice)
 					{
 						if (signedInAccount == null)
 						{
-							ReservationMenu.Start();
+							ReservationOverview.LookupReservation();
 						}
 						else
 						{
@@ -151,7 +123,7 @@ public static class Menu
 					{
 						if (signedInAccount == null)
 						{
-							ReservationOverview.LookupReservation();
+							ReservationMenu.Start();
 						}
 						else
 						{
@@ -192,6 +164,46 @@ public static class Menu
 					else if (choice == floorPlanChoice)
 					{
 						AdminMenu.ShowFloorPlanNonAdmin();
+					}
+					else if (choice == contactChoice)
+					{
+						ShowPage("CONTACT US", new[]
+						{
+							"Our team will be happy to help you.",
+							"",
+							"Email:   info@eldoradograndresort.com",
+							"Resort:  El Dorado Grand Resort",
+							"Address:  123 Paradise Road, Beach City, Country",
+							"Phone:   +1 (555) 123-4567"
+						});
+					}
+					else if (choice == homeChoice)
+					{
+						if (signedInAccount == null)
+						{
+							signedInAccount = Login();
+							if (signedInAccount != null)
+							{
+								ShowMemberHome(signedInAccount);
+							}
+						}
+						else
+						{
+							ShowMemberHome(signedInAccount);
+						}
+					}
+					else if (choice == registerOrLogoutChoice)
+					{
+						if (signedInAccount == null)
+						{
+							Register();
+						}
+						else
+						{
+							Console.WriteLine($"\n  You have been logged out, {signedInAccount.FirstName} {signedInAccount.LastName}.");
+							signedInAccount = null;
+							new AccountsLogic().Logout();
+						}
 					}
 					else if (choice == exitChoice)
 					{
