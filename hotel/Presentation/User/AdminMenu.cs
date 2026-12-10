@@ -63,7 +63,7 @@ public static class AdminMenu
                 case 8:
                     StatisticsMenu.Start(account);
                     break;
-                case 8:
+                case 9:
                     AdminRoomserviceManagement.Start();
                     continue;
 
