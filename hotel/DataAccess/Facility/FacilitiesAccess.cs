@@ -8,16 +8,17 @@ public static class FacilitiesAccess
             '0001-01-01 ' || ClosingHours AS ClosingHours,
             Location";
 
-    public static List<FacilityModel> GetAll()
+    public static List<FacilityModel> GetAll(int resortLocationId = 1)
     {
         using var connection = DatabaseInitializer.Connect();
 
         return connection
             .Query<FacilityModel>(
                 $@"
-            SELECT {FacilityColumns}
+            SELECT {FacilityColumns}, ResortLocationId
             FROM Facility
-            ORDER BY Facility_Id;"
+            WHERE ResortLocationId = @ResortLocationId
+            ORDER BY Facility_Id;", new { ResortLocationId = resortLocationId }
             )
             .ToList();
     }
@@ -28,7 +29,7 @@ public static class FacilitiesAccess
 
         return connection.QueryFirstOrDefault<FacilityModel>(
             $@"
-            SELECT {FacilityColumns}
+            SELECT {FacilityColumns}, ResortLocationId
             FROM Facility
             WHERE Facility_Id = @FacilityId;",
             new { FacilityId = facilityId }
