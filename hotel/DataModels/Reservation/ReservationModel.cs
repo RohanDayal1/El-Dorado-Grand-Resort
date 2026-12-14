@@ -3,6 +3,8 @@ public class ReservationModel
     public int ReservationId { get; set; }
     public string ReservationCode { get; set; } = string.Empty;
     public int UserId { get; set; }
+    public int ResortLocationId { get; set; }
+    public string ResortLocationName { get; set; } = string.Empty;
     public string? FirstName {get; set; }
     public string? LastName {get; set; } 
     public int Adults { get; set; }
