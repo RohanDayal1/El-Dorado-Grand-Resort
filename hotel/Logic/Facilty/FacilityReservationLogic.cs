@@ -129,6 +129,8 @@ public class FacilityReservationLogic
     {
         var errors = FacilityReservationValidator.ValidateStay(reservation, account.UserId);
         errors.AddRange(FacilityReservationValidator.ValidateService(facility, service));
+        if (reservation != null && facility != null && reservation.ResortLocationId != facility.ResortLocationId)
+            errors.Add(FacilityReservationErrors.FacilityNotInReservationLocation);
         if (errors.Count > 0 || reservation == null || facility == null || service == null)
             return errors;
 

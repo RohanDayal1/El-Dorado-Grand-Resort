@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 public class AdminLogic
 {
     public bool IsAdmin(AccountModel? account)
@@ -16,9 +14,9 @@ public class AdminLogic
         return AdminAccess.GetAllGuest();
     }
 
-    public List<ReservationModel> ShowAllReservation()
+    public List<ReservationModel> ShowAllReservation(int? resortLocationId = null)
     {
-        return AdminAccess.GetAllReservation();
+        return AdminAccess.GetAllReservation(resortLocationId);
     }
 
     public ReservationModel? GetReservation(string reservationcode)

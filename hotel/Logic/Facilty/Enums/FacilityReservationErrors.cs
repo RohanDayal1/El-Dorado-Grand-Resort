@@ -5,6 +5,7 @@ public enum FacilityReservationErrors
     FacilityNotFound,
     ServiceNotFound,
     ServiceNotForFacility,
+    FacilityNotInReservationLocation,
     InvalidServiceDuration,
     OutsideStay,
     AppointmentInPast,
