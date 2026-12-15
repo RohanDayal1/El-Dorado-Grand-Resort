@@ -13,10 +13,17 @@ public static class StatisticsMenu
         var logic = new StatisticsLogic();
         DateTime? startDate = null;
         DateTime? endDate = null;
+        List<ResortLocationModel> locations = new ResortLocationsLogic().GetAll();
+        List<string> locationOptions = new() { "All locations" };
+        locationOptions.AddRange(locations.Select(location => location.Name));
+        int locationChoice = ConsoleHelper.SelectionMenu(locationOptions, "STATISTICS LOCATION", "Choose which location to view");
+        if (locationChoice < 0) return;
+        int? resortLocationId = locationChoice == 0 ? null : locations[locationChoice - 1].ResortLocationId;
+        string locationName = locationChoice == 0 ? "All locations" : locations[locationChoice - 1].Name;
 
         while (true)
         {
-            ResortStatisticsModel statistics = logic.GetResortStatistics(null, startDate, endDate);
+            ResortStatisticsModel statistics = logic.GetResortStatistics(null, startDate, endDate, resortLocationId);
             int choice = ConsoleHelper.SelectionMenu(
                 new List<string>
                 {
@@ -25,7 +32,7 @@ public static class StatisticsMenu
                     "Back to admin dashboard"
                 },
                 "STATISTICS",
-                information: FormatStatistics(statistics)
+                information: FormatStatistics(statistics, locationName)
             );
 
             switch (choice)
@@ -62,7 +69,7 @@ public static class StatisticsMenu
         return (result.StartDate, result.EndDate);
     }
 
-    private static string FormatStatistics(ResortStatisticsModel statistics)
+    private static string FormatStatistics(ResortStatisticsModel statistics, string locationName)
     {
         string period = statistics.StartDate == null || statistics.EndDate == null
             ? "ALL-TIME"
@@ -70,6 +77,7 @@ public static class StatisticsMenu
 
         var lines = new List<string>
         {
+            $"  LOCATION: {locationName}",
             $"  SELECTED PERIOD: {period}",
             ""
         };

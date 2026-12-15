@@ -9,6 +9,14 @@ public static class ReservationMenu
         var logic = new ReservationLogic();
         var roomsLogic = new RoomsLogic();
 
+        ResortLocationModel? selectedLocation = SelectResortLocation();
+        if (selectedLocation == null)
+            return;
+
+        Console.WriteLine($"  Selected resort: {selectedLocation.Name}");
+        Console.WriteLine($"  Address: {selectedLocation.Address}");
+        Console.WriteLine();
+
         var dates = ReadStayDates(today);
         if (dates == null)
             return;
@@ -20,7 +28,7 @@ public static class ReservationMenu
         RoomSelectionModel? selection;
         try
         {
-            var types = roomsLogic.GetRoomTypes();
+            var types = roomsLogic.GetRoomTypes(selectedLocation.ResortLocationId);
             string? preference = ReadBedPreference(types);
             if (preference == null)
                 return;
@@ -30,7 +38,8 @@ public static class ReservationMenu
                 dates.Value.CheckOutDate,
                 counts.Value.Adults,
                 counts.Value.Children,
-                preference
+                preference,
+                resortLocationId: selectedLocation.ResortLocationId
             );
         }
         catch (Exception)
@@ -147,7 +156,9 @@ public static class ReservationMenu
             Adults = counts.Value.Adults,
             Children = counts.Value.Children,
             TotalCost = cost - discount,
-            PointsUsed = pointsToUse
+            PointsUsed = pointsToUse,
+            ResortLocationId = selectedLocation.ResortLocationId,
+            ResortLocationName = selectedLocation.Name
         };
         if (!ShowReview(user, draft, rooms.SelectedRooms, rooms.AvailableRooms, rooms.RoomTypes))
         {
@@ -168,7 +179,8 @@ public static class ReservationMenu
                         draft.Adults,
                         draft.Children,
                         rooms.SelectedRooms,
-                        today
+                        today,
+                        selectedLocation.ResortLocationId
                     )
                     : logic.ConfirmAccountReservation(
                         account,
@@ -178,7 +190,8 @@ public static class ReservationMenu
                         draft.Children,
                         rooms.SelectedRooms,
                         today,
-                        draft.PointsUsed
+                        draft.PointsUsed,
+                        selectedLocation.ResortLocationId
                     );
         }
         catch (Exception)
@@ -188,7 +201,25 @@ public static class ReservationMenu
             return;
         }
 
+        confirmed.ResortLocationName = selectedLocation.Name;
         ShowConfirmation(confirmed, user.Email);
+    }
+
+    private static ResortLocationModel? SelectResortLocation()
+    {
+        List<ResortLocationModel> locations = new ResortLocationsLogic().GetAll(true);
+        if (locations.Count == 0)
+        {
+            Console.WriteLine("  No resort locations are currently available.");
+            ConsoleHelper.WaitForEnter();
+            return null;
+        }
+
+        List<string> options = locations.Select(location => $"{location.Name} | {location.Address}").ToList();
+        int choice = ConsoleHelper.SelectionMenu(options, "CHOOSE A RESORT LOCATION", "Select the location for your stay", true);
+        if (choice < 0 || choice >= locations.Count)
+            return null;
+        return locations[choice];
     }
 
     private static (DateTime CheckInDate, DateTime CheckOutDate)? ReadStayDates(DateTime today)
@@ -273,6 +304,7 @@ public static class ReservationMenu
         Console.WriteLine("  EL DORADO GRAND RESORT  |  REVIEW YOUR RESERVATION");
         Console.WriteLine(Border);
 
+        Console.WriteLine($"  Resort:        {reservation.ResortLocationName}");
         Console.WriteLine($"  Guest:         {user.FirstName} {user.LastName}");
         Console.WriteLine($"  Email:         {user.Email}");
         Console.WriteLine($"  Phone:         {user.Phone}");

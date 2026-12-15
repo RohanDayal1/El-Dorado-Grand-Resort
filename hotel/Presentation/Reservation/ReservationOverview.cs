@@ -51,7 +51,7 @@ public static class ReservationOverview
     private static void ShowReservationOverview(ReservationModel reservation)
     {
         var roomsLogic = new RoomsLogic();
-        List<RoomTypeModel> roomTypes = roomsLogic.GetRoomTypes();
+        List<RoomTypeModel> roomTypes = roomsLogic.GetRoomTypes(reservation.ResortLocationId);
         List<RoomModel> rooms = roomsLogic.GetByReservationId(reservation.ReservationId);
         List<FacilityReservationModel> facilities = new FacilityReservationLogic()
             .GetByReservationId(reservation.ReservationId);
@@ -64,6 +64,7 @@ public static class ReservationOverview
         Console.WriteLine("  RESERVATION");
         Console.WriteLine("  ------------------------------------------------------------");
         Console.WriteLine($"  Guest:            {reservation.FirstName} {reservation.LastName}");
+        Console.WriteLine($"  Resort location:  {reservation.ResortLocationName}");
         Console.WriteLine($"  Reservation code: {reservation.ReservationCode}");
         Console.WriteLine($"  Status:           {reservation.Status}");
         Console.WriteLine();

@@ -1,7 +1,7 @@
 public static class RoomSelectionMenu
 {
     public static RoomSelectionModel? SelectRooms(DateTime checkInDate, DateTime checkOutDate,
-        int adults, int children, string? preferredBedType, int? reservationId = null, List<ReservationRoomModel>? selectedRooms = null)
+        int adults, int children, string? preferredBedType, int? reservationId = null, List<ReservationRoomModel>? selectedRooms = null, int resortLocationId = 1)
     {
         RoomsLogic roomsLogic = new RoomsLogic();
         ReservationLogic reservationLogic = new ReservationLogic();
@@ -10,15 +10,15 @@ public static class RoomSelectionMenu
         if (selectedRooms != null)
             selection.SelectedRooms = selectedRooms;
 
-        selection.AvailableRooms = roomsLogic.GetAvailableRooms(checkInDate, checkOutDate, reservationId);
+        selection.AvailableRooms = roomsLogic.GetAvailableRooms(checkInDate, checkOutDate, reservationId, resortLocationId);
 
         if (reservationId == null)
         {
-            selection.RoomTypes = roomsLogic.GetAvailableRoomTypes(selection.AvailableRooms, selection.SelectedRooms, preferredBedType);
+            selection.RoomTypes = roomsLogic.GetAvailableRoomTypes(selection.AvailableRooms, selection.SelectedRooms, preferredBedType, resortLocationId);
         }
         else
         {
-            selection.RoomTypes = roomsLogic.GetRoomTypes();
+            selection.RoomTypes = roomsLogic.GetRoomTypes(resortLocationId);
         }
 
         if (selection.AvailableRooms.Count == 0)
@@ -76,7 +76,7 @@ public static class RoomSelectionMenu
     private static bool AddRooms(RoomSelectionModel selection, string? preferredBedType)
     {
         var logic = new RoomsLogic();
-        var choices = logic.GetAvailableRoomTypes(selection.AvailableRooms, selection.SelectedRooms, preferredBedType);
+        var choices = logic.GetAvailableRoomTypes(selection.AvailableRooms, selection.SelectedRooms, preferredBedType, selection.AvailableRooms.FirstOrDefault()?.ResortLocationId ?? 1);
 
         if (choices.Count == 0)
         {
