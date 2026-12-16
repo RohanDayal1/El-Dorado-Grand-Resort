@@ -68,7 +68,7 @@ public static class AdminMenu
                     AdminRoomserviceManagement.Start();
                     continue;
                 case 10:
-                    ManageResortLocations();
+                    ResortLocationMenu.Start();
                     break;
 
             }
@@ -81,63 +81,6 @@ public static class AdminMenu
         }
     }
 
-    public static void ManageResortLocations()
-    {
-        ResortLocationsLogic logic = new ResortLocationsLogic();
-        while (true)
-        {
-            List<string> options = new() { "View all locations", "Add a location", "Edit or activate/deactivate a location", "Back" };
-            int choice = ConsoleHelper.SelectionMenu(options, "MANAGE RESORT LOCATIONS");
-            if (choice < 0 || choice == 3)
-                return;
-            if (choice == 0)
-            {
-                foreach (ResortLocationModel location in logic.GetAll())
-                    Console.WriteLine($"[{location.ResortLocationId}] {location.Name} | {location.Address} | {(location.IsActive ? "Active" : "Inactive")}");
-                ConsoleHelper.WaitForEnter();
-            }
-            else if (choice == 1)
-            {
-                string? name = ReadInput("Location name: ");
-                if (name == null) return;
-                string? description = ReadInput("Description: ");
-                if (description == null) return;
-                string? address = ReadInput("Address: ");
-                if (address == null) return;
-                try
-                {
-                    logic.Add(new ResortLocationModel { Name = name.Trim(), Description = description.Trim(), Address = address.Trim() });
-                    Console.WriteLine("Resort location added.");
-                }
-                catch (Exception ex) { Console.WriteLine($"Location could not be added: {ex.Message}"); }
-                ConsoleHelper.WaitForEnter();
-            }
-            else if (choice == 2)
-            {
-                List<ResortLocationModel> locations = logic.GetAll();
-                foreach (ResortLocationModel location in locations)
-                    Console.WriteLine($"[{location.ResortLocationId}] {location.Name} | {(location.IsActive ? "Active" : "Inactive")}");
-                int id = ReadInputInt("Location ID: ");
-                ResortLocationModel? locationToEdit = locations.FirstOrDefault(item => item.ResortLocationId == id);
-                if (locationToEdit == null) { Console.WriteLine("Location not found."); ConsoleHelper.WaitForEnter(); continue; }
-                string? name = ReadInput("New name: ");
-                if (name == null) return;
-                string? description = ReadInput("New description: ");
-                if (description == null) return;
-                string? address = ReadInput("New address: ");
-                if (address == null) return;
-                string? active = ReadInput("Active? (y/n): ");
-                if (active == null) return;
-                locationToEdit.Name = name.Trim();
-                locationToEdit.Description = description.Trim();
-                locationToEdit.Address = address.Trim();
-                locationToEdit.IsActive = active.Equals("y", StringComparison.OrdinalIgnoreCase);
-                try { logic.Update(locationToEdit); Console.WriteLine("Resort location updated."); }
-                catch (Exception ex) { Console.WriteLine($"Location could not be updated: {ex.Message}"); }
-                ConsoleHelper.WaitForEnter();
-            }
-        }
-    }
 
     public static void StartRoomMenu()
     {

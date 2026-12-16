@@ -13,7 +13,7 @@ public static class ReservationMenu
         if (selectedLocation == null)
             return;
 
-        Console.WriteLine($"  Selected resort: {selectedLocation.Name}");
+        Console.WriteLine($"\n  Selected resort: {selectedLocation.Name}");
         Console.WriteLine($"  Address: {selectedLocation.Address}");
         Console.WriteLine();
 
@@ -216,7 +216,7 @@ public static class ReservationMenu
         }
 
         List<string> options = locations.Select(location => $"{location.Name} | {location.Address}").ToList();
-        int choice = ConsoleHelper.SelectionMenu(options, "CHOOSE A RESORT LOCATION", "Select the location for your stay", true);
+        int choice = ConsoleHelper.SelectionMenu(options, "CHOOSE A RESORT LOCATION", "Select the location for your stay");
         if (choice < 0 || choice >= locations.Count)
             return null;
         return locations[choice];
