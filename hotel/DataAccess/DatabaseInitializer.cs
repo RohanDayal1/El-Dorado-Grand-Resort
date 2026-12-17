@@ -188,6 +188,7 @@ public static class DatabaseInitializer
             CREATE TABLE Activity_Reservation (
                 Activity_Reservation_Id INTEGER PRIMARY KEY,
                 Account_Id INTEGER NOT NULL,
+                Reservation_Id INTEGER NOT NULL,
                 Activity_Id INTEGER NOT NULL,
                 ReservationDate TEXT NOT NULL,
                 StartTime TEXT NOT NULL,
@@ -196,11 +197,15 @@ public static class DatabaseInitializer
                 Status TEXT NOT NULL DEFAULT 'confirmed'
                     CHECK (Status IN ('confirmed','cancelled')),
                 FOREIGN KEY (Account_Id) REFERENCES Account(Account_Id) ON DELETE RESTRICT,
+                FOREIGN KEY (Reservation_Id) REFERENCES Reservation(Reservation_Id) ON DELETE RESTRICT,
                 FOREIGN KEY (Activity_Id) REFERENCES Activity(Activity_Id) ON DELETE RESTRICT
             );
 
             CREATE INDEX IX_Facility_Reservation_Facility_Date_Status
                 ON Facility_Reservation (Facility_Id, ReservationDate, Status);
+
+            CREATE INDEX IX_Activity_Reservation_Activity_Date_Status
+                ON Activity_Reservation (Activity_Id, ReservationDate, Status);
 
             CREATE TABLE Discount_Code (
                 DiscountCodeId INTEGER PRIMARY KEY,
@@ -209,7 +214,6 @@ public static class DatabaseInitializer
                 ExpirationDate TEXT NOT NULL,
                 Status TEXT NOT NULL DEFAULT 'active' CHECK (Status = 'active' OR Status = 'inactive')
             );
-
         "
         );
 
@@ -305,9 +309,9 @@ public static class DatabaseInitializer
                 (2, 3, 2, 2, 2, '2026-11-10', '18:00', '19:30', 4, 640.00, 'cancelled');
 
             INSERT INTO Activity_Reservation
-                (Activity_Reservation_Id, Account_Id, Activity_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES
-                (1, 2, 1, '2026-11-03', '08:00', '10:00', 2, 'confirmed'),
-                (2, 3, 2, '2026-11-11', '10:00', '12:30', 4, 'confirmed');
+                (Activity_Reservation_Id, Account_Id, Reservation_Id, Activity_Id, ReservationDate, StartTime, EndTime, PartySize, Status) VALUES
+                (1, 2, 1, 1, '2026-11-03', '08:00', '10:00', 2, 'confirmed'),
+                (2, 3, 2, 2, '2026-11-11', '10:00', '12:30', 4, 'confirmed');
             
             INSERT INTO RestaurantMenu (Name, Description, Price) VALUES
                 ('Grilled chicken salad', 'Grilled chicken, greens and house dressing', 18.00),

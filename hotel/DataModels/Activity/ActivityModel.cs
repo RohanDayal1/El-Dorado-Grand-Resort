@@ -6,5 +6,7 @@ public class ActivityModel
     public string Description { get; set; } = string.Empty;
     public decimal PricePerPerson { get; set; }
     public int DurationMinutes { get; set; }
+    public int Capacity { get; set; }
+    public string DepartureTime { get; set; } = string.Empty;
     public string Location { get; set; } = string.Empty;
 }
