@@ -11,38 +11,48 @@ public static class StatisticsAccess
         List<FacilityModel> Facilities,
         List<FacilityReservationModel> FacilityReservations,
         List<FacilityServiceModel> FacilityServices
-    ) GetResortStatisticsData()
+    ) GetResortStatisticsData(int? resortLocationId = null)
     {
         using var connection = DatabaseInitializer.Connect();
         using var results = connection.QueryMultiple(
             @"
             SELECT Reservation_Id AS ReservationId, ReservationCode, User_Id AS UserId,
                    CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status
-            FROM Reservation;
+            FROM Reservation
+            WHERE (@ResortLocationId IS NULL OR ResortLocationId = @ResortLocationId);
 
             SELECT Account_Id AS Id, User_Id AS UserId, Role
-            FROM Account;
+            FROM Account
+            WHERE (@ResortLocationId IS NULL OR User_Id IN (
+                SELECT User_Id FROM Reservation WHERE ResortLocationId = @ResortLocationId
+            ));
 
             SELECT Room_Id AS RoomId, Room_Type_Id, RoomNumber, Status
-            FROM Room;
+            FROM Room
+            WHERE (@ResortLocationId IS NULL OR ResortLocationId = @ResortLocationId);
 
-            SELECT Reservation_Id AS ReservationId, Room_Id AS RoomId
-            FROM Reservation_Room;
+            SELECT rr.Reservation_Id AS ReservationId, rr.Room_Id AS RoomId
+            FROM Reservation_Room rr JOIN Reservation r ON r.Reservation_Id = rr.Reservation_Id
+            WHERE (@ResortLocationId IS NULL OR r.ResortLocationId = @ResortLocationId);
 
-            SELECT Review_Id AS ReviewId, Reservation_Id AS ReservationId,
-                   Rating, Feedback, CreatedAt
-            FROM Review;
+            SELECT rv.Review_Id AS ReviewId, rv.Reservation_Id AS ReservationId,
+                   rv.Rating, rv.Feedback, rv.CreatedAt
+            FROM Review rv JOIN Reservation r ON r.Reservation_Id = rv.Reservation_Id
+            WHERE (@ResortLocationId IS NULL OR r.ResortLocationId = @ResortLocationId);
 
             SELECT Facility_Id AS FacilityId, Name
-            FROM Facility;
+            FROM Facility
+            WHERE (@ResortLocationId IS NULL OR ResortLocationId = @ResortLocationId);
 
-            SELECT Facility_Reservation_Id AS FacilityReservationId,
-                   Reservation_Id AS ReservationId, Facility_Id AS FacilityId,
-                   Facility_Service_Id AS FacilityServiceId, ReservationDate, Status
-            FROM Facility_Reservation;
+            SELECT fr.Facility_Reservation_Id AS FacilityReservationId,
+                   fr.Reservation_Id AS ReservationId, fr.Facility_Id AS FacilityId,
+                   fr.Facility_Service_Id AS FacilityServiceId, fr.ReservationDate, fr.Status
+            FROM Facility_Reservation fr JOIN Reservation r ON r.Reservation_Id = fr.Reservation_Id
+            WHERE (@ResortLocationId IS NULL OR r.ResortLocationId = @ResortLocationId);
 
-            SELECT Facility_Service_Id AS FacilityServiceId, Facility_Id AS FacilityId, Name
-            FROM Facility_Service;"
+            SELECT fs.Facility_Service_Id AS FacilityServiceId, fs.Facility_Id AS FacilityId, fs.Name
+            FROM Facility_Service fs JOIN Facility f ON f.Facility_Id = fs.Facility_Id
+            WHERE (@ResortLocationId IS NULL OR f.ResortLocationId = @ResortLocationId);", new { ResortLocationId = resortLocationId }
         );
 
         return (

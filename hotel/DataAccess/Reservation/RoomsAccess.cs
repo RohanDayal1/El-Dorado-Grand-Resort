@@ -2,7 +2,7 @@ using Dapper;
 
 public static class RoomsAccess
 {
-    public static List<RoomTypeModel> GetRoomTypes()
+    public static List<RoomTypeModel> GetRoomTypes(int resortLocationId = 1)
     {
         using var connection = DatabaseInitializer.Connect();
 
@@ -11,19 +11,19 @@ public static class RoomsAccess
                 @"
             SELECT Room_Type_Id, Name, Description,
                    Capacity, PricePerNight, BedType
-            FROM Room_Type;"
+            FROM Room_Type WHERE Room_Type_Id IN (SELECT Room_Type_Id FROM Room WHERE ResortLocationId = @ResortLocationId);", new { ResortLocationId = resortLocationId }
             )
             .ToList();
     }
 
-    public static List<RoomModel> GetAvailableRooms(DateTime checkInDate, DateTime checkOutDate, int? reservationId = null)
+    public static List<RoomModel> GetAvailableRooms(DateTime checkInDate, DateTime checkOutDate, int? reservationId = null, int resortLocationId = 1)
     {
         using var connection = DatabaseInitializer.Connect();
 
         return connection
             .Query<RoomModel>(
                 @"
-            SELECT Room_Id AS RoomId, Room_Type_Id, RoomNumber
+            SELECT Room_Id AS RoomId, Room_Type_Id, RoomNumber, ResortLocationId
             FROM Room
             WHERE Room_Id NOT IN (
                 SELECT rr.Room_Id
@@ -34,6 +34,7 @@ public static class RoomsAccess
                   AND r.CheckOutDate > @CheckIn
                   AND (@ReservationId IS NULL OR r.Reservation_Id != @ReservationId)
             )
+            AND ResortLocationId = @ResortLocationId
             AND Status = @status
             ORDER BY RoomNumber;",
                 new
@@ -41,6 +42,7 @@ public static class RoomsAccess
                     CheckIn = checkInDate.ToString("yyyy-MM-dd"),
                     CheckOut = checkOutDate.ToString("yyyy-MM-dd"),
                     ReservationId = reservationId,
+                    ResortLocationId = resortLocationId,
                     status = "active"
                 }
             )
@@ -53,7 +55,7 @@ public static class RoomsAccess
 
         return connection.Query<RoomModel>(
             @"
-            SELECT rm.Room_Id AS RoomId, rm.Room_Type_Id, rm.RoomNumber
+            SELECT rm.Room_Id AS RoomId, rm.Room_Type_Id, rm.RoomNumber, rm.ResortLocationId
             FROM Reservation_Room rr
             JOIN Room rm ON rm.Room_Id = rr.Room_Id
             WHERE rr.Reservation_Id = @ReservationId

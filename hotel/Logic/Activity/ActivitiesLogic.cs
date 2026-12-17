@@ -1,11 +1,11 @@
 public class ActivitiesLogic
 {
-    public List<ActivityModel> GetActivities(AccountModel? account)
+    public List<ActivityModel> GetActivities(AccountModel? account, int resortLocationId = 1)
     {
         if (account == null)
             return new List<ActivityModel>();
 
-        return ActivitiesAccess.GetAll();
+        return ActivitiesAccess.GetAll(resortLocationId);
     }
 
     public List<ActivityModel> GetActivitiesByCategory(

@@ -129,7 +129,8 @@ public class ReservationLogic
         List<ReservationRoomModel> selectedRooms,
         DateTime today,
         string? discountCodeUsed,
-        int discountPercentage
+        int discountPercentage,
+        int resortLocationId = 1
     )
     {
         return ConfirmReservation(
@@ -143,7 +144,8 @@ public class ReservationLogic
             false,
             0,
             discountCodeUsed,
-            discountPercentage
+            discountPercentage,
+            resortLocationId
         );
     }
 
@@ -157,7 +159,8 @@ public class ReservationLogic
         DateTime today,
         int pointsUsed,
         string? discountCodeUsed,
-        int discountPercentage
+        int discountPercentage,
+        int resortLocationId = 1
     )
     {
         UserModel user =
@@ -175,7 +178,8 @@ public class ReservationLogic
             true,
             pointsUsed,
             discountCodeUsed,
-            discountPercentage
+            discountPercentage,
+            resortLocationId
         );
     }
 
@@ -190,11 +194,16 @@ public class ReservationLogic
         bool useExistingUser,
         int pointsUsed,
         string? discountCodeUsed,
-        int discountPercentage
+        int discountPercentage,
+        int resortLocationId
     )
     {
-        List<RoomModel> availableRooms = RoomsAccess.GetAvailableRooms(checkInDate, checkOutDate);
-        List<RoomTypeModel> roomTypes = RoomsAccess.GetRoomTypes();
+        ResortLocationModel? location = ResortLocationsAccess.GetById(resortLocationId);
+        if (location == null || !location.IsActive)
+            throw new InvalidOperationException("The selected resort location is not available.");
+
+        List<RoomModel> availableRooms = RoomsAccess.GetAvailableRooms(checkInDate, checkOutDate, null, resortLocationId);
+        List<RoomTypeModel> roomTypes = RoomsAccess.GetRoomTypes(resortLocationId);
 
         bool isValid =
             ValidateDates(checkInDate, checkOutDate, today).Count == 0
@@ -231,7 +240,8 @@ public class ReservationLogic
             Status = "confirmed",
             PointsUsed = pointsUsed,
             DiscountCodeUsed = discountCodeUsed,
-            DiscountPercentage = discountPercentage
+            DiscountPercentage = discountPercentage,
+            ResortLocationId = resortLocationId
         };
 
         reservation.ReservationId = useExistingUser

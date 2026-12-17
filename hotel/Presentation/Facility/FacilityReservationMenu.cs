@@ -243,6 +243,8 @@ public static class FacilityReservationMenu
             {
                 FacilityReservationErrors.AppointmentInPast =>
                     "The appointment cannot start in the past.",
+                FacilityReservationErrors.FacilityNotInReservationLocation =>
+                    "This facility does not belong to the resort location of your stay.",
                 FacilityReservationErrors.PartySizeBelowOne => "Enter at least one person.",
                 FacilityReservationErrors.PartySizeExceedsGuestCount =>
                     "The number of people cannot exceed the guests on your stay.",

@@ -27,7 +27,7 @@ public static class ReservationPresentation
 
             foreach (ReservationModel reservation in reservations)
             {
-                options.Add($"[{counter}] |  {reservation.ReservationCode}, {reservation.CheckInDate} - {reservation.CheckOutDate} | {reservation.Status}");
+                options.Add($"[{counter}] |  {reservation.ResortLocationName} | {reservation.ReservationCode}, {reservation.CheckInDate} - {reservation.CheckOutDate} | {reservation.Status}");
                 counter++;
             }
 
@@ -39,6 +39,7 @@ public static class ReservationPresentation
             ReservationModel selectedReservation = reservations[num];
 
             string reservationDetails =
+                $"    Resort: {selectedReservation.ResortLocationName}\n" +
                 $"    Reservation code: {selectedReservation.ReservationCode}\n" +
                 $"    Check-in:         {selectedReservation.CheckInDate:yyyy-MM-dd}\n" +
                 $"    Check-out:        {selectedReservation.CheckOutDate:yyyy-MM-dd}\n" +
@@ -123,7 +124,7 @@ public static class ReservationPresentation
 
         List<ReservationRoomModel> currentRooms = logic.GetRooms(reservation.ReservationId);
 
-        RoomSelectionModel? selection = RoomSelectionMenu.SelectRooms(reservation.CheckInDate,newCheckOutDate.Value,reservation.Adults,reservation.Children,null,reservation.ReservationId,currentRooms);
+        RoomSelectionModel? selection = RoomSelectionMenu.SelectRooms(reservation.CheckInDate,newCheckOutDate.Value,reservation.Adults,reservation.Children,null,reservation.ReservationId,currentRooms,reservation.ResortLocationId);
 
         if (selection == null)
             return;

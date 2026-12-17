@@ -84,7 +84,12 @@ public static class RoomServiceAccess
 
     public static List<RoomServiceOrderModel> GetAllOrders()
     {
-        string sql = "SELECT RoomServiceOrder_Id AS Id, Reservation_Id AS ReservationId, RoomNumber, OrderDate AS Date, Status, TotalPrice AS Total FROM RoomServiceOrder ORDER BY OrderDate DESC";
+        string sql = @"SELECT o.RoomServiceOrder_Id AS Id, o.Reservation_Id AS ReservationId, rl.Name AS ResortLocationName, 
+                        o.RoomNumber, o.OrderDate AS Date, o.Status, o.TotalPrice AS Total 
+                        FROM RoomServiceOrder o
+                        INNER JOIN Reservation r ON r.Reservation_Id = o.Reservation_Id
+                        INNER JOIN ResortLocation rl ON rl.ResortLocationId = r.ResortLocationId
+                        ORDER BY o.OrderDate DESC";
 
         List<RoomServiceOrderModel> orders = _connection.Query<RoomServiceOrderModel>(sql).ToList();
 

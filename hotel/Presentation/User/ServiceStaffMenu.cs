@@ -66,7 +66,7 @@ public static class ServiceStaffMenu
 
         foreach (RoomServiceOrderModel order in orders)
         {
-            options.Add($"Request #{order.Id} | Room {order.RoomNumber} | {order.Status}");
+            options.Add($"Request #{order.Id} | {order.ResortLocationName} | Room {order.RoomNumber} | {order.Status}");
 
             string items = string.Join(", ", order.Items.Select(item => $"{item.Name} x{item.Quantity}"));
 
@@ -99,7 +99,7 @@ public static class ServiceStaffMenu
 
         foreach (RoomServiceOrderModel order in orders)
         {
-            options.Add($"Request #{order.Id} | Room {order.RoomNumber} | {order.Status}");
+            options.Add($"Request #{order.Id} | {order.ResortLocationName} | Room {order.RoomNumber} | {order.Status}");
             details.Add($"Date: {order.Date:dd-MM-yyyy HH:mm} | Total: €{order.Total:F2}");
         }
 
@@ -121,7 +121,7 @@ public static class ServiceStaffMenu
         int statusChoice = ConsoleHelper.SelectionMenu(
             statuses,
             "CHANGE REQUEST STATUS",
-            information: $"Request number: {selectedOrder.Id}\nRoom number: {selectedOrder.RoomNumber}\nCurrent status: {selectedOrder.Status}"
+            information: $"Request number: {selectedOrder.Id}\nResort: {selectedOrder.ResortLocationName}\nRoom number: {selectedOrder.RoomNumber}\nCurrent status: {selectedOrder.Status}"
         );
 
         if (statusChoice == -1)
@@ -148,6 +148,7 @@ public static class ServiceStaffMenu
         Console.WriteLine("ROOM SERVICE REQUEST DETAILS");
         Console.WriteLine("============================================================");
         Console.WriteLine($"Request number: {order.Id}");
+        Console.WriteLine($"Resort:         {order.ResortLocationName}");
         Console.WriteLine($"Room number:    {order.RoomNumber}");
         Console.WriteLine($"Date:           {order.Date:dd-MM-yyyy HH:mm}");
         Console.WriteLine($"Status:         {order.Status}");

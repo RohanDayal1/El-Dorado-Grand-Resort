@@ -27,6 +27,7 @@ public static class AdminMenu
                 "View reviews",
                 "View resort statistics",
                 "View roomservice requests",
+                "Manage resort locations",
                 "View discount menu"
             };
 
@@ -68,6 +69,9 @@ public static class AdminMenu
                     AdminRoomserviceManagement.Start();
                     continue;
                 case 10:
+                    ResortLocationMenu.Start();
+                    continue;
+                case 11:
                     DiscountCodeMenu.StartDiscountCodeMenu();
                     continue;
 
@@ -80,6 +84,7 @@ public static class AdminMenu
             }
         }
     }
+
 
     public static void StartRoomMenu()
     {
@@ -235,10 +240,17 @@ public static class AdminMenu
     public static void ShowAllReservation()
     {
         ConsoleHelper.ClearScreen();
-        var allReservation = new AdminLogic().ShowAllReservation();
+        List<ResortLocationModel> locations = new ResortLocationsLogic().GetAll();
+        List<string> options = new() { "All locations" };
+        options.AddRange(locations.Select(location => location.Name));
+        int choice = ConsoleHelper.SelectionMenu(options, "RESERVATIONS BY LOCATION", "Choose a resort location");
+        if (choice < 0) return;
+        int? locationId = choice == 0 ? null : locations[choice - 1].ResortLocationId;
+        var allReservation = new AdminLogic().ShowAllReservation(locationId);
         foreach (var reservation in allReservation)
         {
             Console.WriteLine($"  Reservation ID:    {reservation.ReservationId}");
+            Console.WriteLine($"  Resort:            {reservation.ResortLocationName}");
             Console.WriteLine($"  Reservation Code:  {reservation.ReservationCode}");
             Console.WriteLine($"  Guest:             {reservation.FirstName} {reservation.LastName}");
             Console.WriteLine($"  Check-in:          {reservation.CheckInDate:yyyy-MM-dd}");
@@ -269,6 +281,7 @@ public static class AdminMenu
 
         Console.WriteLine();
         Console.WriteLine($"  Reservation ID:    {reservation.ReservationId}");
+        Console.WriteLine($"  Resort:            {reservation.ResortLocationName}");
         Console.WriteLine($"  Reservation Code:  {reservation.ReservationCode}");
         Console.WriteLine($"  Guest:             {reservation.FirstName} {reservation.LastName}");
         Console.WriteLine($"  Check-in:          {reservation.CheckInDate:yyyy-MM-dd}");
@@ -355,12 +368,26 @@ public static class AdminMenu
         }
     }
 
+    private static ResortLocationModel? ChooseResortLocation(bool activeOnly = false)
+    {
+        List<ResortLocationModel> locations = new ResortLocationsLogic().GetAll(activeOnly);
+        List<string> options = locations.Select(location => location.Name).ToList();
+
+        int choice = ConsoleHelper.SelectionMenu(options, "CHOOSE RESORT", "Choose a resort location");
+        if (choice < 0) return null;
+
+        ConsoleHelper.ClearScreen();
+        Console.WriteLine($"Resort: {locations[choice].Name}");
+        return locations[choice];
+    }
+
     public static void ShowAllRooms()
     {
         List<RoomDetailModel> Rooms = new AdminLogic().GetAllRooms();
         foreach (var room in Rooms)
         {
             Console.WriteLine();
+            Console.WriteLine($"  Resort:          {room.ResortLocationName}");
             Console.WriteLine($"  Room ID:         {room.RoomId}");
             Console.WriteLine($"  RoomTypeID:      {room.Room_Type_Id}");
             Console.WriteLine($"  Room Number:     {room.RoomNumber}");
@@ -379,10 +406,23 @@ public static class AdminMenu
         while (true)
         {
             ConsoleHelper.ClearScreen();
+            if (new ResortLocationsLogic().GetAll(true).Count == 0)
+            {
+                Console.WriteLine("Add an active resort location first.");
+                ConsoleHelper.Pause();
+                return;
+            }
+            ResortLocationModel? location = ChooseResortLocation(true);
+            if (location == null)
+            {
+                return;
+            }
+            int locationId = location.ResortLocationId;
+
             int roomNumber = ReadInputInt("Room number (101-120, 201-220, 301-320, 401-420): ");
 
             var logic = new AdminLogic();
-            RoomModel? searchedRoom = logic.GetRoomByRoomNumber(roomNumber);
+            RoomModel? searchedRoom = logic.GetRoomByRoomNumber(roomNumber, locationId);
 
             if (searchedRoom != null && searchedRoom.Status == "inactive")
             {   
@@ -397,7 +437,7 @@ public static class AdminMenu
                     }
                     else if (choice == "y" || choice == "Y")
                     {
-                        logic.ActivateRoom(roomNumber);
+                        logic.ActivateRoom(roomNumber, locationId);
                         Console.WriteLine("Room activated");
                         return;
                     }
@@ -428,7 +468,7 @@ public static class AdminMenu
             }
             int roomTypeId = ReadInputInt("Option: ");
 
-            List<int> allExistingRoomNumbers = logic.GetAllRoomNumbers();
+            List<int> allExistingRoomNumbers = logic.GetAllRoomNumbers(locationId);
 
             var errors = logic.ValidateRoom(roomNumber, allRoomTypes, roomTypeId, allExistingRoomNumbers);
             if (errors.Count > 0)
@@ -449,11 +489,12 @@ public static class AdminMenu
                 continue;
             }
 
-            RoomModel room = new RoomModel{RoomNumber = roomNumber, Room_Type_Id = roomTypeId};
+            RoomModel room = new RoomModel{RoomNumber = roomNumber, Room_Type_Id = roomTypeId, ResortLocationId = locationId};
             string? roomTypeName = allRoomTypes.FirstOrDefault(roomtype => roomtype.Room_Type_Id == room.Room_Type_Id)?.Name;
 
             List<string> lines = new()
             {
+                $" Resort:         {location.Name}",
                 $" RoomNumber:     {room.RoomNumber}",
                 $" RoomType:       {room.Room_Type_Id}",
                 $" RoomType Name:  {roomTypeName}"
@@ -563,10 +604,15 @@ public static class AdminMenu
         while (true)
         {
             ConsoleHelper.ClearScreen();
+            ResortLocationModel? location = ChooseResortLocation();
+            if (location == null)
+            {
+                return;
+            }
             int roomNumber = ReadInputInt("Room number: ");
 
             var logic = new AdminLogic();
-            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber);
+            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber, location.ResortLocationId);
             if (errors.Count > 0)
             {
                 foreach (var error in errors)
@@ -606,12 +652,12 @@ public static class AdminMenu
             }
 
             List<RoomDetailModel> allRooms = logic.GetAllRooms();
-            string? oldRoomTypeName = allRooms.FirstOrDefault(room => room.RoomNumber == roomNumber)?.Name;
+            string? oldRoomTypeName = allRooms.FirstOrDefault(room => room.RoomNumber == roomNumber && room.ResortLocationId == location.ResortLocationId)?.Name;
             string? newRoomTypeName = allRoomTypes.FirstOrDefault(roomtype => roomtype.Room_Type_Id == roomTypeId)?.Name;
 
             List<string> lines = new() 
             {
-                $"Confirm changes to room {roomNumber}:",
+                $"Confirm changes to room {roomNumber} in {location.Name}:",
                 $"{oldRoomTypeName} -> {newRoomTypeName}"
             };
 
@@ -621,7 +667,7 @@ public static class AdminMenu
                 break;
             }
 
-            logic.EditRoomTypeOfRoom(roomNumber, roomTypeId);
+            logic.EditRoomTypeOfRoom(roomNumber, roomTypeId, location.ResortLocationId);
             Console.WriteLine("Changes applied");
             break;
         }
@@ -732,11 +778,16 @@ public static class AdminMenu
         while (true)
         {
             ConsoleHelper.ClearScreen();
+            ResortLocationModel? location = ChooseResortLocation();
+            if (location == null)
+            {
+                return;
+            }
             int roomNumber = ReadInputInt("Room number: ");
 
             var logic = new AdminLogic();
 
-            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber);
+            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber, location.ResortLocationId);
             if (errors.Contains(RoomErrors.RoomAlreadyDeactivated))
             {
                 Console.WriteLine("Room is already deactivated");
@@ -759,10 +810,11 @@ public static class AdminMenu
             }
             
             List<RoomDetailModel> rooms = logic.GetAllRooms();
-            RoomDetailModel room = rooms.First(roomdetail => roomdetail.RoomNumber == roomNumber);
+            RoomDetailModel room = rooms.First(roomdetail => roomdetail.RoomNumber == roomNumber && roomdetail.ResortLocationId == location.ResortLocationId);
             List<string> lines = new()
             {
                 "Room to deactivate:",
+                $"Resort:         {location.Name}",
                 $"Room Id:        {room.RoomId}",
                 $"Room Number:    {room.RoomNumber}",
                 $"Roomtype Id:    {room.Room_Type_Id}",
@@ -774,7 +826,7 @@ public static class AdminMenu
                 Console.WriteLine("No room got deactivated");
                 break;
             }
-            logic.DeactivateRoom(roomNumber);
+            logic.DeactivateRoom(roomNumber, location.ResortLocationId);
             Console.WriteLine("Room deactivated");
             break;
         }
@@ -830,8 +882,11 @@ public static class AdminMenu
 
     public static void ShowFloorPlan()
     {
+        ResortLocationModel? location = ChooseResortLocation();
+        if (location == null) {return;}
+
         Console.WriteLine();
-        List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan();
+        List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan(location.ResortLocationId);
 
         Console.ForegroundColor = ConsoleColor.Green;
         Console.WriteLine("Green: Available");
@@ -919,6 +974,7 @@ public static class AdminMenu
             }
             
             Console.WriteLine();
+            Console.WriteLine($"Resort:       {chosenRoom.ResortLocationName}");
             Console.WriteLine($"Room number:  {chosenRoom.RoomNumber}");
             Console.WriteLine($"Room type:    {chosenRoom.Name}");
             Console.WriteLine($"Capacity:     {chosenRoom.Capacity}");
@@ -929,8 +985,11 @@ public static class AdminMenu
 
     public static void ShowFloorPlanNonAdmin()
     {
+        ResortLocationModel? location = ChooseResortLocation(true);
+        if (location == null) {return;}
+
         Console.WriteLine();
-        List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan();
+        List<RoomDetailModel> rooms = new AdminLogic().GetFloorPlan(location.ResortLocationId);
 
         for (int floor = 4; floor >= 1; floor--)
         {

@@ -9,7 +9,7 @@ public static class ReservationsAccess
 
         return connection.QueryFirstOrDefault<ReservationModel>(
             @"
-            SELECT Reservation_Id AS ReservationId, ReservationCode, User_Id AS UserId,
+            SELECT Reservation_Id AS ReservationId, ReservationCode, User_Id AS UserId, ResortLocationId,
                    CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status
             FROM Reservation
             WHERE Reservation_Id = @ReservationId;",
@@ -23,11 +23,11 @@ public static class ReservationsAccess
 
         return connection.Query<ReservationModel>(
             @"
-            SELECT Reservation_Id AS ReservationId, ReservationCode, User_Id AS UserId,
-                   CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed, 
-                   DiscountCodeUsed, DiscountPercentage
-            FROM Reservation
-            WHERE User_Id = @UserId
+            SELECT r.Reservation_Id AS ReservationId, r.ReservationCode, r.User_Id AS UserId, r.ResortLocationId, rl.Name AS ResortLocationName,
+                   r.CheckInDate, r.CheckOutDate, r.Adults, r.Children, r.TotalCost, r.Status, r.PointsUsed,
+                   r.DiscountCodeUsed, r.DiscountPercentage
+            FROM Reservation r JOIN ResortLocation rl ON rl.ResortLocationId = r.ResortLocationId
+            WHERE r.User_Id = @UserId
             AND Status = 'confirmed'
             ORDER BY CheckInDate;",
             new { UserId = userId }
@@ -44,7 +44,7 @@ public static class ReservationsAccess
         return connection.QuerySingleOrDefault<ReservationModel>(
             @"
             SELECT r.Reservation_Id AS ReservationId,
-                   r.ReservationCode,
+                   r.ReservationCode, r.ResortLocationId, rl.Name AS ResortLocationName,
                    u.First_Name AS FirstName,
                    u.Last_Name AS LastName,
                    r.CheckInDate,
@@ -55,6 +55,7 @@ public static class ReservationsAccess
                    r.Status
             FROM Reservation r
             JOIN User u ON u.User_Id = r.User_Id
+            JOIN ResortLocation rl ON rl.ResortLocationId = r.ResortLocationId
             WHERE lower(u.Email) = lower(@Email)
               AND upper(r.ReservationCode) = upper(@ReservationCode);",
             new { Email = email.Trim(), ReservationCode = reservationCode.Trim() }
@@ -126,16 +127,17 @@ public static class ReservationsAccess
         int reservationId = connection.QuerySingle<int>(
             @"
             INSERT INTO Reservation
-                (ReservationCode, User_Id, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed, 
+                (ReservationCode, User_Id, ResortLocationId, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed,
                     DiscountCodeUsed, DiscountPercentage)
             VALUES
-                (@ReservationCode, @UserId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status, @PointsUsed, 
+                (@ReservationCode, @UserId, @ResortLocationId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status, @PointsUsed,
                     @DiscountCodeUsed, @DiscountPercentage);
             SELECT last_insert_rowid();",
             new
             {
                 reservation.ReservationCode,
                 UserId = userId,
+                reservation.ResortLocationId,
                 CheckInDate = reservation.CheckInDate.ToString("yyyy-MM-dd"),
                 CheckOutDate = reservation.CheckOutDate.ToString("yyyy-MM-dd"),
                 reservation.Adults,
@@ -166,9 +168,9 @@ public static class ReservationsAccess
         using var connection = DatabaseInitializer.Connect();
 
         return connection.QueryFirstOrDefault<ReservationModel>(@"
-        SELECT Reservation_Id AS ReservationId, ReservationCode, User_Id AS UserId, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status
-        FROM Reservation
-        WHERE ReservationCode = @ReservationCode;", new {ReservationCode = reservationCode});
+        SELECT r.Reservation_Id AS ReservationId, r.ReservationCode, r.User_Id AS UserId, r.ResortLocationId, rl.Name AS ResortLocationName, r.CheckInDate, r.CheckOutDate, r.Adults, r.Children, r.TotalCost, r.Status
+        FROM Reservation r JOIN ResortLocation rl ON rl.ResortLocationId = r.ResortLocationId
+        WHERE r.ReservationCode = @ReservationCode;", new {ReservationCode = reservationCode});
     }
 
     public static List<ReservationRoomModel> GetRooms(int reservationId)

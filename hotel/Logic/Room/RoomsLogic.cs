@@ -1,8 +1,8 @@
 public class RoomsLogic
 {
-    public List<RoomTypeModel> GetRoomTypes()
+    public List<RoomTypeModel> GetRoomTypes(int resortLocationId = 1)
     {
-        return RoomsAccess.GetRoomTypes();
+        return RoomsAccess.GetRoomTypes(resortLocationId);
     }
 
     public List<RoomModel> GetByReservationId(int reservationId)
@@ -10,15 +10,15 @@ public class RoomsLogic
         return RoomsAccess.GetByReservationId(reservationId);
     }
 
-    public List<RoomModel> GetAvailableRooms(DateTime checkInDate, DateTime checkOutDate, int? reservationId = null)
+    public List<RoomModel> GetAvailableRooms(DateTime checkInDate, DateTime checkOutDate, int? reservationId = null, int resortLocationId = 1)
     {
-        return RoomsAccess.GetAvailableRooms(checkInDate, checkOutDate, reservationId);
+        return RoomsAccess.GetAvailableRooms(checkInDate, checkOutDate, reservationId, resortLocationId);
     }
 
     public List<RoomTypeModel> GetAvailableRoomTypes(List<RoomModel> availableRooms,
-        List<ReservationRoomModel> selectedRooms, string? preferredBedType)
+        List<ReservationRoomModel> selectedRooms, string? preferredBedType, int resortLocationId = 1)
     {
-        var types = GetRoomTypes();
+        var types = GetRoomTypes(resortLocationId);
         return types.Where(type => GetAvailableQuantity(type, availableRooms, selectedRooms) > 0)
             .OrderByDescending(type => !string.IsNullOrWhiteSpace(preferredBedType) &&
                 string.Equals(type.BedType, preferredBedType, StringComparison.OrdinalIgnoreCase))
