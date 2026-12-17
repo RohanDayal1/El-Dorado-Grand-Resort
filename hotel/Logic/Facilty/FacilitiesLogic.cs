@@ -1,8 +1,8 @@
 public class FacilitiesLogic
 {
-    public List<FacilityModel> GetFacilities()
+    public List<FacilityModel> GetFacilities(int resortLocationId = 1)
     {
-        return FacilitiesAccess.GetAll();
+        return FacilitiesAccess.GetAll(resortLocationId);
     }
 
     public FacilityModel? GetFacility(int facilityId)

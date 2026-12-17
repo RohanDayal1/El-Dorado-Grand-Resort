@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 public class AdminLogic
 {
     public bool IsAdmin(AccountModel? account)
@@ -16,9 +14,9 @@ public class AdminLogic
         return AdminAccess.GetAllGuest();
     }
 
-    public List<ReservationModel> ShowAllReservation()
+    public List<ReservationModel> ShowAllReservation(int? resortLocationId = null)
     {
-        return AdminAccess.GetAllReservation();
+        return AdminAccess.GetAllReservation(resortLocationId);
     }
 
     public ReservationModel? GetReservation(string reservationcode)
@@ -159,19 +157,19 @@ public class AdminLogic
         AdminAccess.SaveRoomType(roomtype);
     }
 
-    public List<int> GetAllRoomNumbers()
+    public List<int> GetAllRoomNumbers(int resortLocationId)
     {
-        return AdminAccess.GetAllRoomNumbers();
+        return AdminAccess.GetAllRoomNumbers(resortLocationId);
     }
 
-    public RoomModel? GetRoomByRoomNumber(int roomnumber)
+    public RoomModel? GetRoomByRoomNumber(int roomnumber, int resortLocationId)
     {
-        return AdminAccess.GetRoomByRoomNumber(roomnumber);
+        return AdminAccess.GetRoomByRoomNumber(roomnumber, resortLocationId);
     }
 
-    public List<RoomErrors> ValidateRoomDeactivation(int roomnumber)
+    public List<RoomErrors> ValidateRoomDeactivation(int roomnumber, int resortLocationId)
     {   
-        RoomModel? room = AdminAccess.GetRoomByRoomNumber(roomnumber);
+        RoomModel? room = AdminAccess.GetRoomByRoomNumber(roomnumber, resortLocationId);
         List<ReservationModel> roomReservations = new();
         if (room != null)
         {
@@ -182,20 +180,19 @@ public class AdminLogic
         return errors;
     }
 
-    public void ActivateRoom(int roomnumber)
+    public void ActivateRoom(int roomnumber, int resortLocationId)
     {
-        AdminAccess.ActivateRoom(roomnumber);
+        AdminAccess.ActivateRoom(roomnumber, resortLocationId);
     }
 
-    public void DeactivateRoom(int roomnumber)
+    public void DeactivateRoom(int roomnumber, int resortLocationId)
     {
-
-        AdminAccess.DeactivateRoom(roomnumber);
+        AdminAccess.DeactivateRoom(roomnumber, resortLocationId);
     }
 
-    public void EditRoomTypeOfRoom(int roomnumber, int roomtypeid)
+    public void EditRoomTypeOfRoom(int roomnumber, int roomtypeid, int resortLocationId)
     {
-        AdminAccess.EditRoomTypeOfRoom(roomnumber, roomtypeid);
+        AdminAccess.EditRoomTypeOfRoom(roomnumber, roomtypeid, resortLocationId);
     }
 
     public void EditRoomTypeInformation(RoomTypeModel roomtype)
@@ -219,9 +216,9 @@ public class AdminLogic
     }
 
 
-    public List<RoomDetailModel> GetFloorPlan()
+    public List<RoomDetailModel> GetFloorPlan(int resortLocationId)
     {
-        List<RoomDetailModel> allRooms = GetAllRooms();
+        List<RoomDetailModel> allRooms = GetAllRooms().Where(room => room.ResortLocationId == resortLocationId).ToList();
         DateTime today = DateTime.Today;
         foreach (RoomDetailModel room in allRooms)
         {

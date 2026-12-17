@@ -2,8 +2,13 @@ public static class FacilitiesMenu
 {
     public static void Start(AccountModel? account = null)
     {
+        var locations = new ResortLocationsLogic().GetAll(true);
+        if (locations.Count == 0) return;
+        int locationChoice = ConsoleHelper.SelectionMenu(locations.Select(location => $"{location.Name} | {location.Address}").ToList(), "CHOOSE RESORT LOCATION", "Choose a location to view its facilities");
+        if (locationChoice < 0 || locationChoice >= locations.Count) return;
+        int resortLocationId = locations[locationChoice].ResortLocationId;
         var facilitiesLogic = new FacilitiesLogic();
-        var hotelFacilities = facilitiesLogic.GetFacilities();
+        var hotelFacilities = facilitiesLogic.GetFacilities(resortLocationId);
 
         if (hotelFacilities.Count == 0)
         {

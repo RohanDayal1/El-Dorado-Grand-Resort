@@ -30,7 +30,7 @@ public static class ReservationInput
         }
     }
 
-    public static string? ReadText(string prompt)
+    public static string? ReadText(string prompt, bool keepCapitals = false)
     {
         Console.Write($"  {prompt}");
         string input = "";
@@ -48,7 +48,7 @@ public static class ReservationInput
             if (key.Key == ConsoleKey.Enter)
             {
                 Console.WriteLine();
-                return input.Trim().ToLower();
+                return keepCapitals ? input.Trim() : input.Trim().ToLower();
             }
 
             if (key.Key == ConsoleKey.Backspace)

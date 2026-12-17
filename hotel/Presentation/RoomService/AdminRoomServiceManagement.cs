@@ -67,7 +67,7 @@ public static class AdminRoomserviceManagement
             ConsoleHelper.Pause("Press any key to return");
             return;
         }
-        List<string> options = orders.Select(order => $"Order {order.Id} | Room {order.RoomNumber} | {order.Status} | €{order.Total:F2}").ToList();
+        List<string> options = orders.Select(order => $"Order {order.Id} | {order.ResortLocationName} | Room {order.RoomNumber} | {order.Status} | €{order.Total:F2}").ToList();
 
         int choice = ConsoleHelper.SelectionMenu(options, "ROOM SERVICE ORDERS", $"Orders: {filter}");
 
@@ -88,7 +88,7 @@ public static class AdminRoomserviceManagement
             };
 
             string information = "  ROOM SERVICE ORDER DETAILS\n\n";
-            information += $"  Order: {order.Id} | Room: {order.RoomNumber} | Date: {order.Date:yyyy-MM-dd HH:mm}\n";
+            information += $"  Order: {order.Id} | Resort: {order.ResortLocationName} | Room: {order.RoomNumber} | Date: {order.Date:yyyy-MM-dd HH:mm}\n";
             information += $"  Current status: {order.Status} | Total: €{order.Total:F2}\n\n";
 
             foreach (RoomServiceOrderItemModel item in order.Items)

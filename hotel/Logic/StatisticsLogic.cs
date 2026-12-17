@@ -1,10 +1,10 @@
 public class StatisticsLogic
 {
     public ResortStatisticsModel GetResortStatistics(
-        DateTime? today = null, DateTime? startDate = null, DateTime? endDate = null)
+        DateTime? today = null, DateTime? startDate = null, DateTime? endDate = null, int? resortLocationId = null)
     {
         DateTime reportDate = (today ?? DateTime.Today).Date;
-        var data = StatisticsAccess.GetResortStatisticsData();
+        var data = StatisticsAccess.GetResortStatisticsData(resortLocationId);
         var reservationsById = data.Reservations.ToDictionary(item => item.ReservationId);
         var allConfirmedReservations = data.Reservations
             .Where(item => HasStatus(item.Status, "confirmed"))

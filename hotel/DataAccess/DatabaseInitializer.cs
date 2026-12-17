@@ -30,11 +30,20 @@ public static class DatabaseInitializer
             DROP TABLE IF EXISTS Activity;
             DROP TABLE IF EXISTS Room_Type;
             DROP TABLE IF EXISTS User;
+            DROP TABLE IF EXISTS ResortLocation;
         "
         );
 
         connection.Execute(
             @"
+            CREATE TABLE ResortLocation (
+                ResortLocationId INTEGER PRIMARY KEY,
+                Name TEXT NOT NULL UNIQUE,
+                Description TEXT NOT NULL DEFAULT '',
+                Address TEXT NOT NULL DEFAULT '',
+                IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1))
+            );
+
             CREATE TABLE User (
                 User_Id INTEGER PRIMARY KEY,
                 First_Name TEXT NOT NULL,
@@ -64,16 +73,19 @@ public static class DatabaseInitializer
             CREATE TABLE Room (
                 Room_Id INTEGER PRIMARY KEY,
                 Room_Type_Id INTEGER NOT NULL,
-                RoomNumber INTEGER NOT NULL UNIQUE,
+                RoomNumber INTEGER NOT NULL,
+                ResortLocationId INTEGER NOT NULL DEFAULT 1,
                 Status TEXT NOT NULL DEFAULT 'active'
                 CHECK (Status IN ('active', 'inactive')),
-                FOREIGN KEY (Room_Type_Id) REFERENCES Room_Type(Room_Type_Id) ON DELETE RESTRICT
+                FOREIGN KEY (Room_Type_Id) REFERENCES Room_Type(Room_Type_Id) ON DELETE RESTRICT,
+                FOREIGN KEY (ResortLocationId) REFERENCES ResortLocation(ResortLocationId) ON DELETE RESTRICT
             );
 
             CREATE TABLE Reservation (
                 Reservation_Id INTEGER PRIMARY KEY,
                 ReservationCode TEXT NOT NULL UNIQUE,
                 User_Id INTEGER NOT NULL,
+                ResortLocationId INTEGER NOT NULL DEFAULT 1,
                 CheckInDate TEXT NOT NULL,
                 CheckOutDate TEXT NOT NULL,
                 Adults INTEGER NOT NULL CHECK (Adults >= 1),
@@ -83,7 +95,8 @@ public static class DatabaseInitializer
                     CHECK (Status IN ('confirmed','cancelled')),
                 PointsUsed INTEGER NOT NULL DEFAULT 0,
                 CHECK (CheckOutDate > CheckInDate),
-                FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT
+                FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT,
+                FOREIGN KEY (ResortLocationId) REFERENCES ResortLocation(ResortLocationId) ON DELETE RESTRICT
             );
 
             CREATE TABLE Review (
@@ -136,7 +149,9 @@ public static class DatabaseInitializer
                 Capacity INTEGER NOT NULL DEFAULT 20 CHECK (Capacity > 0),
                 OpeningHours TEXT NOT NULL,
                 ClosingHours TEXT NOT NULL,
-                Location TEXT
+                Location TEXT,
+                ResortLocationId INTEGER NOT NULL DEFAULT 1,
+                FOREIGN KEY (ResortLocationId) REFERENCES ResortLocation(ResortLocationId) ON DELETE RESTRICT
             );
 
             CREATE TABLE Facility_Service (
@@ -158,7 +173,9 @@ public static class DatabaseInitializer
                 DurationMinutes INTEGER NOT NULL,
                 Capacity INTEGER NOT NULL,
                 OpeningHours TEXT NOT NULL,
-                Location TEXT NOT NULL
+                Location TEXT NOT NULL,
+                ResortLocationId INTEGER NOT NULL DEFAULT 1,
+                FOREIGN KEY (ResortLocationId) REFERENCES ResortLocation(ResortLocationId) ON DELETE RESTRICT
             );
 
             CREATE TABLE Facility_Reservation (
@@ -208,6 +225,10 @@ public static class DatabaseInitializer
 
         connection.Execute(
             @"
+            INSERT INTO ResortLocation (ResortLocationId, Name, Description, Address) VALUES
+                (1, 'El Dorado Dubai', 'The original El Dorado resort location', 'Dubai, United Arab Emirates'),
+                (2, 'El Dorado Maldives', 'A tropical island resort with private beach access', 'Maldives');
+
             INSERT INTO User (User_Id, First_Name, Last_Name, Email, Phone, Date_Of_Birth) VALUES
                 (1, 'Admin', 'Admin', 'admin@test.nl', '0612345678', '2000-06-20'),
                 (2, 'Hans', 'Aura', 'hans@test.nl', '0612345678', '2000-06-20'),
@@ -243,6 +264,11 @@ public static class DatabaseInitializer
                 (13, 6, 203), (14, 6, 204), (15, 7, 419), (16, 7, 420),
                 (17, 2, 205), (18, 2, 206), (19, 3, 303), (20, 3, 304), 
                 (21, 4, 403), (22, 4, 404), (23, 8, 310), (24, 8, 311);
+
+            INSERT INTO Room (Room_Type_Id, RoomNumber, ResortLocationId)
+                SELECT Room_Type_Id, RoomNumber, 2
+                FROM Room
+                WHERE ResortLocationId = 1;
 
             INSERT INTO Reservation (Reservation_Id, ReservationCode, User_Id, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status) VALUES
                 (1, 'K7M2QX', 2, '2026-11-01', '2026-11-04', 2, 0, 300.00, 'confirmed'),
@@ -291,6 +317,22 @@ public static class DatabaseInitializer
                 (4, 'Hatta Mountains Day Trip', 'Day trips',
                     'Discover another side of Dubai with a scenic escape to Hatta. Admire the mountain surroundings at Hatta Dam and explore local history at Hatta Heritage Village.',
                     65.00, 480, 20, '08:00', 'Hotel lobby');
+
+            INSERT INTO Facility (Name, Description, Capacity, OpeningHours, ClosingHours, Location, ResortLocationId)
+                SELECT Name, Description, Capacity, OpeningHours, ClosingHours, Location, 2 FROM Facility WHERE ResortLocationId = 1;
+
+            INSERT INTO Facility_Service (Facility_Id, Name, Description, PricePerPerson, DurationMinutes)
+                SELECT newFacility.Facility_Id, oldService.Name, oldService.Description, oldService.PricePerPerson, oldService.DurationMinutes
+                FROM Facility_Service oldService
+                JOIN Facility oldFacility ON oldFacility.Facility_Id = oldService.Facility_Id
+                JOIN Facility newFacility ON newFacility.Name = oldFacility.Name AND newFacility.ResortLocationId = 2
+                WHERE oldFacility.ResortLocationId = 1;
+
+            INSERT INTO Activity (Name, Category, Description, PricePerPerson, DurationMinutes, Capacity, OpeningHours, Location, ResortLocationId) VALUES
+                ('Maldives Snorkeling Experience', 'Water activities', 'Explore the clear lagoon and discover the tropical marine life with a local guide.', 45.00, 90, 12, '08:00', 'Beach Activity Center', 2),
+                ('Island Hopping Boat Trip', 'Day trips', 'Visit nearby islands and enjoy the scenery of the Maldives by boat.', 95.00, 240, 12, '09:00', 'Main Jetty', 2),
+                ('Sunset Dolphin Cruise', 'Boat trips', 'Enjoy an evening cruise and look for dolphins around the islands.', 75.00, 120, 15, '17:00', 'Main Jetty', 2),
+                ('Guided Island Walk', 'Guided tours', 'Learn about local island life and explore the surroundings with a guide.', 20.00, 60, 15, '10:00', 'Resort Lobby', 2);
 
             INSERT INTO Facility_Reservation
                 (Facility_Reservation_Id, Account_Id, Reservation_Id, Facility_Id, Facility_Service_Id, ReservationDate, StartTime, EndTime, PartySize, TotalCost, Status) VALUES

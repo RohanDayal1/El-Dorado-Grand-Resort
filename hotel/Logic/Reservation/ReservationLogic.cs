@@ -127,7 +127,8 @@ public class ReservationLogic
         int adults,
         int children,
         List<ReservationRoomModel> selectedRooms,
-        DateTime today
+        DateTime today,
+        int resortLocationId = 1
     )
     {
         return ConfirmReservation(
@@ -139,7 +140,8 @@ public class ReservationLogic
             selectedRooms,
             today,
             false,
-            0
+            0,
+            resortLocationId
         );
     }
 
@@ -151,7 +153,8 @@ public class ReservationLogic
         int children,
         List<ReservationRoomModel> selectedRooms,
         DateTime today,
-        int pointsUsed
+        int pointsUsed,
+        int resortLocationId = 1
     )
     {
         UserModel user =
@@ -167,7 +170,8 @@ public class ReservationLogic
             selectedRooms,
             today,
             true,
-            pointsUsed
+            pointsUsed,
+            resortLocationId
         );
     }
 
@@ -180,11 +184,16 @@ public class ReservationLogic
         List<ReservationRoomModel> selectedRooms,
         DateTime today,
         bool useExistingUser,
-        int pointsUsed
+        int pointsUsed,
+        int resortLocationId
     )
     {
-        List<RoomModel> availableRooms = RoomsAccess.GetAvailableRooms(checkInDate, checkOutDate);
-        List<RoomTypeModel> roomTypes = RoomsAccess.GetRoomTypes();
+        ResortLocationModel? location = ResortLocationsAccess.GetById(resortLocationId);
+        if (location == null || !location.IsActive)
+            throw new InvalidOperationException("The selected resort location is not available.");
+
+        List<RoomModel> availableRooms = RoomsAccess.GetAvailableRooms(checkInDate, checkOutDate, null, resortLocationId);
+        List<RoomTypeModel> roomTypes = RoomsAccess.GetRoomTypes(resortLocationId);
 
         bool isValid =
             ValidateDates(checkInDate, checkOutDate, today).Count == 0
@@ -217,7 +226,8 @@ public class ReservationLogic
             Children = children,
             TotalCost = cost - new LoyaltyLogic().CalculatePointsDiscount(pointsUsed),
             Status = "confirmed",
-            PointsUsed = pointsUsed
+            PointsUsed = pointsUsed,
+            ResortLocationId = resortLocationId
         };
 
         reservation.ReservationId = useExistingUser

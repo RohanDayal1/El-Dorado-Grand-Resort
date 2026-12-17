@@ -2,7 +2,7 @@ using Dapper;
 
 public static class ActivitiesAccess
 {
-    public static List<ActivityModel> GetAll()
+    public static List<ActivityModel> GetAll(int resortLocationId = 1)
     {
         using var connection = DatabaseInitializer.Connect();
 
@@ -10,9 +10,10 @@ public static class ActivitiesAccess
             .Query<ActivityModel>(
                 @"
             SELECT Activity_Id AS ActivityId, Name, Category, Description,
-                   PricePerPerson, DurationMinutes, Capacity, OpeningHours AS DepartureTime, Location
+                   PricePerPerson, DurationMinutes, Capacity, OpeningHours AS DepartureTime, Location, ResortLocationId
             FROM Activity
-            ORDER BY Category, Name, Activity_Id;"
+            WHERE ResortLocationId = @ResortLocationId
+            ORDER BY Category, Name, Activity_Id;", new { ResortLocationId = resortLocationId }
             )
             .ToList();
     }
