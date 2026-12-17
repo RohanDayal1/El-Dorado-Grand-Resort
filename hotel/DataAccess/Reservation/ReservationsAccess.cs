@@ -24,7 +24,8 @@ public static class ReservationsAccess
         return connection.Query<ReservationModel>(
             @"
             SELECT Reservation_Id AS ReservationId, ReservationCode, User_Id AS UserId,
-                   CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed
+                   CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed, 
+                   DiscountCodeUsed, DiscountPercentage
             FROM Reservation
             WHERE User_Id = @UserId
             AND Status = 'confirmed'
@@ -125,9 +126,11 @@ public static class ReservationsAccess
         int reservationId = connection.QuerySingle<int>(
             @"
             INSERT INTO Reservation
-                (ReservationCode, User_Id, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed)
+                (ReservationCode, User_Id, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed, 
+                    DiscountCodeUsed, DiscountPercentage)
             VALUES
-                (@ReservationCode, @UserId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status, @PointsUsed);
+                (@ReservationCode, @UserId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status, @PointsUsed, 
+                    @DiscountCodeUsed, @DiscountPercentage);
             SELECT last_insert_rowid();",
             new
             {
@@ -139,7 +142,9 @@ public static class ReservationsAccess
                 reservation.Children,
                 reservation.TotalCost,
                 reservation.Status,
-                reservation.PointsUsed
+                reservation.PointsUsed,
+                reservation.DiscountCodeUsed,
+                reservation.DiscountPercentage
             },
             transaction
         );

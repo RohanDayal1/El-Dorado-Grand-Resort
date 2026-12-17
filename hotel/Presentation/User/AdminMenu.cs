@@ -26,7 +26,8 @@ public static class AdminMenu
                 "Open Room Menu",
                 "View reviews",
                 "View resort statistics",
-                "View roomservice requests"
+                "View roomservice requests",
+                "View discount menu"
             };
 
             int choice = ConsoleHelper.SelectionMenu(options, "ADMIN MENU");
@@ -65,6 +66,9 @@ public static class AdminMenu
                     break;
                 case 9:
                     AdminRoomserviceManagement.Start();
+                    continue;
+                case 10:
+                    DiscountCodeMenu.StartDiscountCodeMenu();
                     continue;
 
             }

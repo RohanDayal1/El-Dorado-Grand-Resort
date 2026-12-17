@@ -96,6 +96,43 @@ public static class ReservationMenu
         decimal cost = logic.CalculateTotalCost(
             dates.Value.CheckInDate, dates.Value.CheckOutDate, selectedTypes);
 
+
+        DiscountCodeModel? discountCode = null;
+        while (true)
+        {
+            Console.WriteLine();
+            Console.Write("  Do you have a discount code? (press Enter to skip): ");
+            string? enteredCode = Console.ReadLine()?.Trim().ToUpper();
+            if (string.IsNullOrWhiteSpace(enteredCode))
+            {
+                break;
+            }
+            var doesCodeExist = new DiscountCodeLogic().GetDiscountCode(enteredCode);
+            if (doesCodeExist == null)
+            {
+                Console.WriteLine("  The code doesn't exist. Check the spelling and try again.");
+                continue;
+            }
+            if (doesCodeExist.ExpirationDate < DateTime.Today)
+            {
+                Console.WriteLine("  The code expired");
+                continue;
+            }
+            if (doesCodeExist.Status == "inactive")
+            {
+                Console.WriteLine("  The code is no longer valid.");
+                continue;
+            }
+            discountCode = doesCodeExist;
+            Console.WriteLine($"  Code accepted: {doesCodeExist.Percentage}% off");
+            break;
+        }
+
+        if (discountCode != null)
+        {
+            cost = cost - new DiscountCodeLogic().CalculateCodeDiscount(cost, discountCode.Percentage);
+        }
+
         int pointsToUse = 0;
         if (account != null)
         {
@@ -147,7 +184,9 @@ public static class ReservationMenu
             Adults = counts.Value.Adults,
             Children = counts.Value.Children,
             TotalCost = cost - discount,
-            PointsUsed = pointsToUse
+            PointsUsed = pointsToUse,
+            DiscountCodeUsed = discountCode?.DiscountCode,
+            DiscountPercentage = discountCode?.Percentage ?? 0
         };
         if (!ShowReview(user, draft, rooms.SelectedRooms, rooms.AvailableRooms, rooms.RoomTypes))
         {
@@ -168,7 +207,9 @@ public static class ReservationMenu
                         draft.Adults,
                         draft.Children,
                         rooms.SelectedRooms,
-                        today
+                        today,
+                        draft.DiscountCodeUsed,
+                        draft.DiscountPercentage
                     )
                     : logic.ConfirmAccountReservation(
                         account,
@@ -178,7 +219,9 @@ public static class ReservationMenu
                         draft.Children,
                         rooms.SelectedRooms,
                         today,
-                        draft.PointsUsed
+                        draft.PointsUsed,
+                        draft.DiscountCodeUsed,
+                        draft.DiscountPercentage
                     );
         }
         catch (Exception)
@@ -285,17 +328,32 @@ public static class ReservationMenu
         Console.WriteLine();
         RoomSelectionMenu.ShowSelectedRooms(selectedRooms, availableRooms, roomTypes, reservation.CheckInDate, reservation.CheckOutDate);
 
-        if (reservation.PointsUsed > 0)
-        {
-            decimal discount = new LoyaltyLogic().CalculatePointsDiscount(reservation.PointsUsed);
-            decimal originalTotal = reservation.TotalCost + discount;
+        decimal pointsDiscount = new LoyaltyLogic().CalculatePointsDiscount(reservation.PointsUsed);
+        decimal totalBeforePointDiscount = reservation.TotalCost + pointsDiscount;
+        decimal originalTotal = totalBeforePointDiscount / (1 - reservation.DiscountPercentage / 100m);
+        decimal codeDiscount = new DiscountCodeLogic().CalculateCodeDiscount(originalTotal, reservation.DiscountPercentage);
 
+        if (reservation.DiscountCodeUsed != null || reservation.PointsUsed > 0)
+        {
             Console.WriteLine();
-            Console.WriteLine($"  Original total:    {originalTotal:C}");
-            Console.WriteLine($"  Points used:       {reservation.PointsUsed}");
-            Console.WriteLine($"  discount:         -{discount:C}");
-            Console.WriteLine("-----------------------------");
-            Console.WriteLine($"  New total:         {reservation.TotalCost:C}");
+            Console.WriteLine($"  {"Original total:",-22}{originalTotal,10:C}");
+
+            if (reservation.DiscountCodeUsed != null)
+            {
+                string codeLabel = $"Code {reservation.DiscountCodeUsed} ({reservation.DiscountPercentage}%):";
+                string codeAmount = "-" + codeDiscount.ToString("C");
+                Console.WriteLine($"  {codeLabel,-22}{codeAmount,10}");
+            }
+
+            if (reservation.PointsUsed > 0)
+            {
+                string pointsLabel = $"Points used: {reservation.PointsUsed}";
+                string pointsAmount = "-" + pointsDiscount.ToString("C");
+                Console.WriteLine($"  {pointsLabel,-22}{pointsAmount,10}");
+            }
+
+            Console.WriteLine(new string('-', 34));
+            Console.WriteLine($"  {"New total:",-22}{reservation.TotalCost,10:C}");
         }
         else
         {

@@ -12,4 +12,6 @@ public class ReservationModel
     public decimal TotalCost { get; set; }
     public string Status { get; set; } = "confirmed";
     public int PointsUsed { get; set; }
+    public string? DiscountCodeUsed { get; set; }
+    public int DiscountPercentage { get; set; }
 }

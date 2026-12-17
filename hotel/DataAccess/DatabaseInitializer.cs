@@ -30,6 +30,7 @@ public static class DatabaseInitializer
             DROP TABLE IF EXISTS Activity;
             DROP TABLE IF EXISTS Room_Type;
             DROP TABLE IF EXISTS User;
+            DROP TABLE IF EXISTS Discount_Code;
         "
         );
 
@@ -82,8 +83,11 @@ public static class DatabaseInitializer
                 Status TEXT NOT NULL DEFAULT 'confirmed'
                     CHECK (Status IN ('confirmed','cancelled')),
                 PointsUsed INTEGER NOT NULL DEFAULT 0,
+                DiscountCodeUsed TEXT,
+                DiscountPercentage INTEGER NOT NULL DEFAULT 0,
                 CHECK (CheckOutDate > CheckInDate),
-                FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT
+                FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT,
+                FOREIGN KEY (DiscountCodeUsed) REFERENCES Discount_Code(DiscountCode) ON DELETE RESTRICT
             );
 
             CREATE TABLE Review (
@@ -197,6 +201,14 @@ public static class DatabaseInitializer
 
             CREATE INDEX IX_Facility_Reservation_Facility_Date_Status
                 ON Facility_Reservation (Facility_Id, ReservationDate, Status);
+
+            CREATE TABLE Discount_Code (
+                DiscountCodeId INTEGER PRIMARY KEY,
+                DiscountCode TEXT NOT NULL UNIQUE,
+                Percentage INTEGER NOT NULL CHECK (Percentage >= 1 AND Percentage <= 25),
+                ExpirationDate TEXT NOT NULL,
+                Status TEXT NOT NULL DEFAULT 'active' CHECK (Status = 'active' OR Status = 'inactive')
+            );
 
         "
         );
