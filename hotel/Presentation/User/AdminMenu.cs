@@ -319,6 +319,7 @@ public static class AdminMenu
                 AdminReservationErrors.InvalidDates => "Invalid dates",
                 AdminReservationErrors.ReservationCancelled => "Reservation is cancelled, cannot edit reservation",
                 AdminReservationErrors.NoRoomAvailable => "No room of this type is available on these dates",
+                AdminReservationErrors.ReservationAlreadyEnded => "This reservation has already ended and cannot be edited.",
                 _ => "Please check your input and try again."
             };
             Console.WriteLine(message);
