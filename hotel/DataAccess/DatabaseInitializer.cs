@@ -341,6 +341,11 @@ public static class DatabaseInitializer
                 (12, 6, 'Chocolate cake', 3, 8.50),
                 (13, 6, 'Coffee or tea', 2, 3.50),
                 (14, 6, 'Soft drink', 1, 3.75);
+
+        INSERT INTO Discount_Code (DiscountCodeId, DiscountCode, Percentage, ExpirationDate) VALUES
+                (1, 'SPRING5', 5, '2027-01-01'),
+                (2, 'WINTER10', 10, '2027-01-01'),
+                (3, 'SUMMER15', 15, '2027-01-01');
         "
         );
     }
