@@ -254,67 +254,74 @@ public static class AdminAccess
                             });
     }
 
-    public static List<int> GetAllRoomNumbers()
+    public static List<int> GetAllRoomNumbers(int resortLocationId)
     {
         using var connection = DatabaseInitializer.Connect();
         connection.Open();
 
-        List<int> activeRoomNumbers = connection.Query<int>("SELECT RoomNumber FROM Room").ToList();
+        List<int> activeRoomNumbers = connection.Query<int>("SELECT RoomNumber FROM Room WHERE ResortLocationId = @resortLocationId", 
+                                                        new {resortLocationId}).ToList();
         return activeRoomNumbers;
     }
 
-    public static void ActivateRoom(int roomnumber)
+    public static void ActivateRoom(int roomnumber, int resortLocationId)
     {
         using var connection = DatabaseInitializer.Connect();
         connection.Open();
 
         connection.Execute(@"UPDATE Room 
                             SET Status = @status 
-                            WHERE RoomNumber = @roomNumber", 
+                            WHERE RoomNumber = @roomNumber
+                            AND ResortLocationId = @resortLocationId", 
                             new 
                             {
                                 status = "active", 
-                                roomNumber = roomnumber
+                                roomNumber = roomnumber,
+                                resortLocationId
                             });
     }
 
-    public static void DeactivateRoom(int roomnumber)
+    public static void DeactivateRoom(int roomnumber, int resortLocationId)
     {
         using var connection = DatabaseInitializer.Connect();
         connection.Open();
 
         connection.Execute(@"UPDATE Room 
                             SET Status = @status 
-                            WHERE RoomNumber = @roomNumber", 
+                            WHERE RoomNumber = @roomNumber
+                            AND ResortLocationId = @resortLocationId", 
                             new 
                             {
                                 status = "inactive",
-                                roomNumber = roomnumber
+                                roomNumber = roomnumber,
+                                resortLocationId
                             });
     }
 
-    public static RoomModel? GetRoomByRoomNumber(int roomnumber)
+    public static RoomModel? GetRoomByRoomNumber(int roomnumber, int resortLocationId)
     {
         using var connection = DatabaseInitializer.Connect();
         connection.Open();
         const string sql = @"SELECT Room_Id AS RoomId, Room_Type_Id, RoomNumber, Status, ResortLocationId
                             FROM Room 
-                            WHERE RoomNumber = @roomNumber";
+                            WHERE RoomNumber = @roomNumber
+                            AND ResortLocationId = @resortLocationId";
 
-        RoomModel? room = connection.QueryFirstOrDefault<RoomModel>(sql, new {roomNumber = roomnumber});
+        RoomModel? room = connection.QueryFirstOrDefault<RoomModel>(sql, new {roomNumber = roomnumber, resortLocationId});
         return room;
     }
 
-    public static void EditRoomTypeOfRoom(int roomnumber, int roomtypeid)
+    public static void EditRoomTypeOfRoom(int roomnumber, int roomtypeid, int resortLocationId)
     {
         using var connection = DatabaseInitializer.Connect();
         connection.Open();
 
-        connection.Execute("UPDATE Room SET Room_Type_id = @roomTypeId WHERE RoomNumber = @roomNumber", 
+        connection.Execute("UPDATE Room SET Room_Type_id = @roomTypeId WHERE RoomNumber = @roomNumber AND ResortLocationId = @resortLocationId", 
                             new 
                             {
                                 roomTypeId = roomtypeid, 
-                                roomNumber = roomnumber
+                                roomNumber = roomnumber,
+                                resortLocationId
                             });
     }
 

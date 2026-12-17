@@ -123,16 +123,6 @@ public static class ReservationsAccess
         List<ReservationRoomModel> rooms
     )
     {
-        foreach (ReservationRoomModel room in rooms)
-        {
-            int validRoom = connection.ExecuteScalar<int>(@"
-                SELECT COUNT(*) FROM Room
-                WHERE Room_Id = @RoomId AND ResortLocationId = @ResortLocationId AND Status = 'active';",
-                new { room.RoomId, reservation.ResortLocationId }, transaction);
-            if (validRoom == 0)
-                throw new InvalidOperationException("A selected room does not belong to the selected resort location.");
-        }
-
         int reservationId = connection.QuerySingle<int>(
             @"
             INSERT INTO Reservation
