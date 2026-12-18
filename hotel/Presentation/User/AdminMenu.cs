@@ -27,7 +27,8 @@ public static class AdminMenu
                 "View reviews",
                 "View resort statistics",
                 "View roomservice requests",
-                "Manage resort locations"
+                "Manage resort locations",
+                "View discount menu"
             };
 
             int choice = ConsoleHelper.SelectionMenu(options, "ADMIN MENU");
@@ -69,7 +70,10 @@ public static class AdminMenu
                     continue;
                 case 10:
                     ResortLocationMenu.Start();
-                    break;
+                    continue;
+                case 11:
+                    DiscountCodeMenu.StartDiscountCodeMenu();
+                    continue;
 
             }
 
