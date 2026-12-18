@@ -129,7 +129,6 @@ public class ReservationLogic
         List<ReservationRoomModel> selectedRooms,
         DateTime today,
         string? discountCodeUsed,
-        int discountPercentage,
         int resortLocationId = 1
     )
     {
@@ -144,7 +143,6 @@ public class ReservationLogic
             false,
             0,
             discountCodeUsed,
-            discountPercentage,
             resortLocationId
         );
     }
@@ -159,7 +157,6 @@ public class ReservationLogic
         DateTime today,
         int pointsUsed,
         string? discountCodeUsed,
-        int discountPercentage,
         int resortLocationId = 1
     )
     {
@@ -178,7 +175,6 @@ public class ReservationLogic
             true,
             pointsUsed,
             discountCodeUsed,
-            discountPercentage,
             resortLocationId
         );
     }
@@ -194,7 +190,6 @@ public class ReservationLogic
         bool useExistingUser,
         int pointsUsed,
         string? discountCodeUsed,
-        int discountPercentage,
         int resortLocationId
     )
     {
@@ -226,6 +221,17 @@ public class ReservationLogic
             checkOutDate,
             selectedTypes
         );
+
+        int discountPercentage = 0;
+        if (discountCodeUsed != null)
+        {
+            List<DiscountCodeErrors> errors = new DiscountCodeLogic().ValidateCodeForBooking(discountCodeUsed);
+            if (errors.Count > 0)
+                throw new InvalidOperationException("The discount code is not valid.");
+
+            DiscountCodeModel discountcode = new DiscountCodeLogic().GetDiscountCode(discountCodeUsed)!;
+            discountPercentage = discountcode.Percentage;
+        }
 
         cost = cost - new DiscountCodeLogic().CalculateCodeDiscount(cost, discountPercentage);
 

@@ -116,25 +116,25 @@ public static class ReservationMenu
             {
                 break;
             }
-            var doesCodeExist = new DiscountCodeLogic().GetDiscountCode(enteredCode);
-            if (doesCodeExist == null)
+            List<DiscountCodeErrors> discountErrors = new DiscountCodeLogic().ValidateCodeForBooking(enteredCode);
+            if (discountErrors.Count == 0)
             {
-                Console.WriteLine("  The code doesn't exist. Check the spelling and try again.");
-                continue;
+                DiscountCodeModel? doesCodeExist = new DiscountCodeLogic().GetDiscountCode(enteredCode);
+                discountCode = doesCodeExist;
+                Console.WriteLine($"  Code accepted: {doesCodeExist!.Percentage}% off");
+                break;
             }
-            if (doesCodeExist.ExpirationDate < DateTime.Today)
+            foreach (var error in discountErrors)
             {
-                Console.WriteLine("  The code expired");
-                continue;
+                string errorMessage = error switch
+                                            {
+                                                DiscountCodeErrors.CodeDoesNotExist  => "The code doesn't exist. Check the spelling and try again",
+                                                DiscountCodeErrors.CodeIsExpired => "The code expired",
+                                                DiscountCodeErrors.CodeIsDeactivated => "The code is no longer valid",
+                                                _ => "Please check your input and try again."
+                                            };
+                Console.WriteLine(errorMessage);
             }
-            if (doesCodeExist.Status == "inactive")
-            {
-                Console.WriteLine("  The code is no longer valid.");
-                continue;
-            }
-            discountCode = doesCodeExist;
-            Console.WriteLine($"  Code accepted: {doesCodeExist.Percentage}% off");
-            break;
         }
 
         if (discountCode != null)
@@ -221,7 +221,6 @@ public static class ReservationMenu
                         rooms.SelectedRooms,
                         today,
                         draft.DiscountCodeUsed,
-                        draft.DiscountPercentage,
                         selectedLocation.ResortLocationId
                     )
                     : logic.ConfirmAccountReservation(
@@ -234,7 +233,6 @@ public static class ReservationMenu
                         today,
                         draft.PointsUsed,
                         draft.DiscountCodeUsed,
-                        draft.DiscountPercentage,
                         selectedLocation.ResortLocationId
                     );
         }

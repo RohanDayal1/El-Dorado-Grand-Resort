@@ -28,4 +28,25 @@ public static class DiscountCodeValidator
     {
         return expirationDate > DateTime.Today;
     }
+
+    public static List<DiscountCodeErrors> ValidateCodeForBooking(DiscountCodeModel? discountcode)
+    {
+        List<DiscountCodeErrors> errors = [];
+        if (discountcode == null) 
+        {
+            errors.Add(DiscountCodeErrors.CodeDoesNotExist);
+            return errors;
+        }
+        if (discountcode.ExpirationDate < DateTime.Today) 
+        {
+            errors.Add(DiscountCodeErrors.CodeIsExpired); 
+            return errors;
+        }
+        if (discountcode.Status == "inactive") 
+        {
+            errors.Add(DiscountCodeErrors.CodeIsDeactivated); 
+            return errors;
+        }
+        return errors;
+    }
 }

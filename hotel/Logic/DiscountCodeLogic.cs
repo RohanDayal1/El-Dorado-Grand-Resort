@@ -42,4 +42,11 @@ public class DiscountCodeLogic
         decimal discountAmount = cost * percentage / 100m;
         return Math.Round(discountAmount, 2);
     }
+
+    public List<DiscountCodeErrors> ValidateCodeForBooking(string code)
+    {
+        DiscountCodeModel? discountCode = GetDiscountCode(code);
+        List<DiscountCodeErrors> errors = DiscountCodeValidator.ValidateCodeForBooking(discountCode);
+        return errors;
+    }
 }

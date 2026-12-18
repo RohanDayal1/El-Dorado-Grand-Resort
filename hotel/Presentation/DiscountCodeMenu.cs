@@ -95,7 +95,12 @@ public static class DiscountCodeMenu
         DateTime newExpirationDate;
         while (true)
         {
-            string newlyCode = AdminMenu.ReadInput("Write a code (for example WINTER10): ")!.Trim().ToUpper();
+            string? newlyCode = AdminMenu.ReadInput("Enter a code (for example WINTER10, q to go back): ")?.ToUpper();
+            if (newlyCode == null)
+            {
+                return;
+            }
+            newlyCode = newlyCode.Trim();
             var codeExists = logic.GetDiscountCode(newlyCode);
             if (codeExists != null && codeExists.Status == "active")
             {

@@ -2,5 +2,8 @@ public enum DiscountCodeErrors
 {
     InvalidNewCode,
     InvalidPercentage,
-    InvalidDate
+    InvalidDate,
+    CodeDoesNotExist,
+    CodeIsExpired,
+    CodeIsDeactivated
 }
