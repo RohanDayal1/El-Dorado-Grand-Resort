@@ -133,4 +133,33 @@ public static class FacilityReservationsAccess
             }
         );
     }
+
+    public static FacilityReservationModel? GetByFacilityReservationId(int facilityReservationId)
+    {
+        using var connection = DatabaseInitializer.Connect();
+        const string sql = @"
+            SELECT fr.Facility_Reservation_Id AS FacilityReservationId,
+            fr.Reservation_Id AS ReservationId,
+            fr.ReservationDate || ' ' || fr.StartTime AS StartTime,
+            fr.Status
+            FROM Facility_Reservation fr
+            WHERE fr.Facility_Reservation_Id = @FacilityReservationId
+            ";
+        
+        return connection.QueryFirstOrDefault<FacilityReservationModel>(sql, new {FacilityReservationId = facilityReservationId});
+    }
+
+    public static void CancelFacilityBooking(int facilityReservationId)
+    {
+        using var connection = DatabaseInitializer.Connect();
+
+        connection.Execute(@"UPDATE Facility_Reservation 
+                            SET Status = @status 
+                            WHERE Facility_Reservation_Id = @FacilityReservationId",
+                            new
+                            {
+                                status = "cancelled",
+                                FacilityReservationId = facilityReservationId
+                            });
+    }
 }

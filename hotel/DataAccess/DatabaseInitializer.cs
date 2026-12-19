@@ -283,7 +283,8 @@ public static class DatabaseInitializer
                 (10, 'J5WM8N', 4, '2026-12-01', '2026-12-04', 2, 0, 450.00, 'confirmed'),
                 (11, 'L7PX3V', 5, '2026-11-06', '2026-11-09', 2, 1, 600.00, 'confirmed'),
                 (12, 'M4RK9W', 6, '2026-12-10', '2026-12-13', 3, 1, 900.00, 'confirmed'),
-                (13, 'N8VB2Q', 3, '2026-12-15', '2026-12-18', 2, 0, 300.00, 'cancelled');
+                (13, 'N8VB2Q', 3, '2026-12-15', '2026-12-18', 2, 0, 300.00, 'cancelled'),
+                (14, 'ABCDEF', 1, '2026-12-25', '2026-12-26', 1, 0, 50.00, 'confirmed');
 
             INSERT INTO Review (Review_Id, Reservation_Id, Rating, Feedback, CreatedAt) VALUES
                 (1, 1, 5, 'Great stay! The room was clean and the staff were friendly.', '2026-11-05 10:00:00'),

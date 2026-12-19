@@ -215,4 +215,22 @@ public class FacilityReservationLogic
     {
         return FacilityReservationsAccess.GetByUserId(userId);
     }
+
+    public List<FacilityReservationErrors> CancelBooking(int facilityreservationid)
+    {
+        List<FacilityReservationErrors> errors = [];
+        FacilityReservationModel? booking = FacilityReservationsAccess.GetByFacilityReservationId(facilityreservationid);
+        if (booking == null)
+        {
+            errors.Add(FacilityReservationErrors.ReservationNotFound);
+            return errors;
+        }
+        ReservationModel? reservation = ReservationsAccess.GetById(booking.ReservationId);
+        errors = FacilityReservationValidator.ValidateCancel(booking, reservation, DateTime.Now);
+        if (errors.Count == 0)
+        {
+            FacilityReservationsAccess.CancelFacilityBooking(facilityreservationid);
+        }
+        return errors;
+    }
 }
