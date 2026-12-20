@@ -140,6 +140,8 @@ public static class FacilityReservationsAccess
         const string sql = @"
             SELECT fr.Facility_Reservation_Id AS FacilityReservationId,
             fr.Reservation_Id AS ReservationId,
+            fr.Facility_Id AS FacilityId,
+            fr.Facility_Service_Id AS FacilityServiceId,
             fr.ReservationDate || ' ' || fr.StartTime AS StartTime,
             fr.Status
             FROM Facility_Reservation fr
@@ -161,5 +163,29 @@ public static class FacilityReservationsAccess
                                 status = "cancelled",
                                 FacilityReservationId = facilityReservationId
                             });
+    }
+
+    public static void ModifyBooking(FacilityReservationModel booking)
+    {
+        using var connection = DatabaseInitializer.Connect();
+        const string sql = @"UPDATE Facility_Reservation 
+                            SET ReservationDate = @ReservationDate,
+                            StartTime = @StartTime,
+                            EndTime = @EndTime,
+                            PartySize = @PartySize,
+                            TotalCost = @TotalCost
+                            WHERE Facility_Reservation_Id = @FacilityReservationId";
+
+        connection.Execute(sql, 
+                            new
+                            {
+                                ReservationDate = booking.ReservationDate.ToString("yyyy-MM-dd"),
+                                StartTime = booking.StartTime.ToString("HH:mm"),
+                                EndTime = booking.EndTime.ToString("HH:mm"),
+                                booking.PartySize,
+                                booking.TotalCost,
+                                booking.FacilityReservationId
+                            }
+        );
     }
 }

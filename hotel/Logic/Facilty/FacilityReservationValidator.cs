@@ -95,7 +95,7 @@ public static class FacilityReservationValidator
         return appointmentDate.Date >= checkInDate.Date && appointmentDate.Date < checkOutDate.Date;
     }
 
-    public static List<FacilityReservationErrors> ValidateCancel(FacilityReservationModel booking, 
+    public static List<FacilityReservationErrors> ValidateManageBooking(FacilityReservationModel booking, 
         ReservationModel reservation, DateTime now)
     {
         List<FacilityReservationErrors> errors = [];

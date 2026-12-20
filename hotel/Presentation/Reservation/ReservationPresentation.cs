@@ -39,7 +39,7 @@ public static class ReservationPresentation
             ReservationModel selectedReservation = reservations[num];
 
             string reservationDetails =
-                $"    Resort: {selectedReservation.ResortLocationName}\n" +
+                $"    Resort:           {selectedReservation.ResortLocationName}\n" +
                 $"    Reservation code: {selectedReservation.ReservationCode}\n" +
                 $"    Check-in:         {selectedReservation.CheckInDate:yyyy-MM-dd}\n" +
                 $"    Check-out:        {selectedReservation.CheckOutDate:yyyy-MM-dd}\n" +
@@ -104,7 +104,7 @@ public static class ReservationPresentation
             }
             else if (action == 3)
             {
-                ShowBookings(account, selectedReservation);
+                FacilityReservationMenu.ShowBookings(account, selectedReservation);
             }
         }
     }
@@ -164,118 +164,4 @@ public static class ReservationPresentation
 
         ConsoleHelper.WaitForEnter();
     }
-
-    public static void ShowBookings(AccountModel account, ReservationModel reservation)
-    {
-        while (true)
-        {
-            string reservationDetails =
-                $"    Resort: {reservation.ResortLocationName}\n" +
-                $"    Reservation code: {reservation.ReservationCode}\n" +
-                $"    Check-in:         {reservation.CheckInDate:yyyy-MM-dd}\n" +
-                $"    Check-out:        {reservation.CheckOutDate:yyyy-MM-dd}\n" +
-                $"    Status:           {reservation.Status}\n" +
-                $"    Length of stay:   {(reservation.CheckOutDate - reservation.CheckInDate).Days} nights\n" +
-                $"    Adults:           {reservation.Adults}\n" +
-                $"    Children:         {reservation.Children}\n" +
-                $"    Total:            {reservation.TotalCost}\n";
-
-            List<FacilityReservationModel> facilityBookings =
-                new FacilityReservationLogic().GetByUserId(account.UserId);
-
-            List<FacilityReservationModel> bookingsForStay = facilityBookings
-                    .Where(booking => booking.ReservationId == reservation.ReservationId)
-                    .ToList();
-
-            if (bookingsForStay.Count == 0)
-            {
-                Console.WriteLine("You have no facility bookings for this reservation.");
-                ConsoleHelper.Pause();
-                return;
-            }
-
-            List<string> bookingOptions = [];
-            foreach (var booking in bookingsForStay)
-            {
-                bookingOptions.Add($"FAC-{booking.FacilityReservationId} | {booking.FacilityName} - {booking.ServiceName} | {booking.ReservationDate:yyyy-MM-dd} {booking.StartTime:HH:mm} | {booking.PartySize} people | {booking.Status}");
-            }
-
-            int selectFacilityBooking = ConsoleHelper.SelectionMenu(bookingOptions, "FACILITY BOOKINGS");
-            if (selectFacilityBooking == -1 || selectFacilityBooking == -2)
-                return;
-
-            FacilityReservationModel selectedFacilityBooking = bookingsForStay[selectFacilityBooking];
-
-            string facilityBookingDetails = FacilityReservationMenu.GetBookingDetails(selectedFacilityBooking);
-            List<string> manageOptions = new()
-            {
-                "Modify facility booking",
-                "Cancel facility booking"
-            };
-
-            int manageChoice = ConsoleHelper.SelectionMenu(manageOptions, "FACILITY BOOKING DETAILS", null, null, facilityBookingDetails);
-            if (manageChoice == -1 || manageChoice == -2)
-                continue;
-
-            switch (manageChoice)
-            {
-                case 0:
-                    Console.WriteLine("To do: modify facility booking");
-                    ConsoleHelper.Pause();
-                    break;
-                case 1:
-                    ShowCancelBooking(selectedFacilityBooking);
-                    break;
-            }
-        }
-    }
-
-    public static void ModifyFacilityBookings(FacilityReservationModel booking)
-    {
-        
-    }
-
-    public static void ShowCancelBooking(FacilityReservationModel booking)
-    {
-        ConsoleHelper.ShowHeader("CANCEL FACILITY BOOKING");
-        Console.WriteLine($"  Booking reference: {booking.FacilityReservationId}");
-        Console.WriteLine($"  Facility:          {booking.FacilityName}");
-        Console.WriteLine($"  Service:           {booking.ServiceName}");
-        Console.WriteLine($"  Date:              {booking.ReservationDate:yyyy-MM-dd}");
-        Console.WriteLine($"  Start time:        {booking.StartTime:HH:mm}");
-        Console.WriteLine();
-        Console.WriteLine("============================================================");
-        Console.WriteLine();
-
-        string? choice = ReservationInput.ReadText("Are you sure you want to cancel? (y/n): ");
-        if (choice != "y")
-        {
-            Console.WriteLine();
-            Console.WriteLine("  Cancellation process stopped.");
-            ConsoleHelper.Pause();
-            return;
-        }
-
-        List<FacilityReservationErrors> errors = new FacilityReservationLogic().CancelBooking(booking.FacilityReservationId);
-        if (errors.Count == 0)
-        {
-            Console.WriteLine("  Booking cancelled");
-            ConsoleHelper.Pause();
-            return;
-        }
-
-        foreach (var error in errors)
-        {
-            string errorMessage = error switch
-                                        {
-                                            FacilityReservationErrors.HotelReservationCancelled => "Hotel's reservation is cancelled and cannot modify or cancel this booking",
-                                            FacilityReservationErrors.BookingAlreadyCancelled => "This booking is already cancelled",
-                                            FacilityReservationErrors.StartTimePassed => "The start time for this booking has already passed and cannot cancel",
-                                            _ => "Please check your input and try again."
-                                        };
-            Console.WriteLine(errorMessage);
-        }
-        ConsoleHelper.Pause();
-    }
-
 }

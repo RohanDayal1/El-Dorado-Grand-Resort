@@ -306,4 +306,10 @@ public class ReservationLogic
 
         return ReservationsAccess.CancelReservation(reservationId);
     }
+
+    public ReservationModel? GetReservationById(int reservationId)
+    {
+        ReservationModel? reservation = ReservationsAccess.GetById(reservationId);
+        return reservation;
+    }
 }

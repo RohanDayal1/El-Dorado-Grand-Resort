@@ -272,4 +272,166 @@ public static class FacilityReservationMenu
 
         return details;
     }
+
+    public static void ShowBookings(AccountModel account, ReservationModel reservation)
+    {
+        while (true)
+        {
+            List<FacilityReservationModel> facilityBookings =
+                new FacilityReservationLogic().GetByUserId(account.UserId);
+
+            List<FacilityReservationModel> bookingsForStay = facilityBookings
+                    .Where(booking => booking.ReservationId == reservation.ReservationId)
+                    .ToList();
+
+            if (bookingsForStay.Count == 0)
+            {
+                Console.WriteLine("You have no facility bookings for this reservation.");
+                ConsoleHelper.Pause();
+                return;
+            }
+
+            List<string> bookingOptions = [];
+            foreach (var booking in bookingsForStay)
+            {
+                bookingOptions.Add($"FAC-{booking.FacilityReservationId} | {booking.FacilityName} - {booking.ServiceName} | {booking.ReservationDate:yyyy-MM-dd} {booking.StartTime:HH:mm} | {booking.PartySize} people | {booking.Status}");
+            }
+
+            int selectFacilityBooking = ConsoleHelper.SelectionMenu(bookingOptions, "FACILITY BOOKINGS");
+            if (selectFacilityBooking == -1 || selectFacilityBooking == -2)
+                return;
+
+            FacilityReservationModel selectedFacilityBooking = bookingsForStay[selectFacilityBooking];
+
+            string facilityBookingDetails = GetBookingDetails(selectedFacilityBooking);
+            List<string> manageOptions = new()
+            {
+                "Modify facility booking",
+                "Cancel facility booking"
+            };
+
+            int manageChoice = ConsoleHelper.SelectionMenu(manageOptions, "FACILITY BOOKING DETAILS", null, null, facilityBookingDetails);
+            if (manageChoice == -1 || manageChoice == -2)
+                continue;
+
+            switch (manageChoice)
+            {
+                case 0:
+                    ShowModifyBooking(account, selectedFacilityBooking);
+                    break;
+                case 1:
+                    ShowCancelBooking(selectedFacilityBooking);
+                    break;
+            }
+        }
+    }
+
+    public static void ShowModifyBooking(AccountModel account, FacilityReservationModel booking)
+    {
+        ReservationModel? hotelReservation = new ReservationLogic().GetReservationById(booking.ReservationId);
+        FacilityServiceModel? facilityService = new FacilitiesLogic().GetService(booking.FacilityServiceId);
+        FacilityModel? facility = new FacilitiesLogic().GetFacility(booking.FacilityId);
+
+        if (hotelReservation == null || facilityService == null || facility == null)
+        {
+            Console.WriteLine("This booking could not be loaded");
+            ConsoleHelper.Pause();
+            return;
+        }
+
+        List<FacilityReservationErrors> manageErrors = FacilityReservationValidator.ValidateManageBooking(booking, 
+            hotelReservation, DateTime.Now);
+
+        if (manageErrors.Count > 0)
+        {
+            switch (manageErrors[0])
+            {
+                case FacilityReservationErrors.HotelReservationCancelled:
+                    Console.WriteLine("The hotel reservation for this booking is cancelled.");
+                    ConsoleHelper.Pause();
+                    return;
+                
+                case FacilityReservationErrors.BookingAlreadyCancelled:
+                    Console.WriteLine("This booking is cancelled and cannot be modified.");
+                    ConsoleHelper.Pause();
+                    return;
+
+                case FacilityReservationErrors.StartTimePassed:
+                    Console.WriteLine("This booking has already started and can no longer be changed.");
+                    ConsoleHelper.Pause();
+                    return;
+            }
+        }
+
+        var selectedTime = ChooseAppointmentTime(account, hotelReservation, facilityService);
+        if (selectedTime == null)
+            return;
+
+        int? totalPeople = NumberOfPeople(hotelReservation, selectedTime.Value.RemainingCapacity);
+        if (totalPeople == null)
+            return;
+
+        if (!CheckFacilityBooking(hotelReservation, facility, facilityService, selectedTime.Value.StartTime, 
+            totalPeople.Value))
+        {
+            Console.WriteLine("  Changes abandoned.");
+            ConsoleHelper.Pause();
+            return;
+        }
+
+        List<FacilityReservationErrors> errors = new FacilityReservationLogic().ModifyBooking(account,
+            booking.FacilityReservationId, selectedTime.Value.StartTime, totalPeople.Value);
+        
+        if (errors.Count == 0)
+        {
+            Console.WriteLine("  Facility booking updated.");
+            ConsoleHelper.Pause();
+            return;
+        }
+        ShowValidationErrors(errors);
+        ConsoleHelper.Pause();
+    }
+
+    public static void ShowCancelBooking(FacilityReservationModel booking)
+    {
+        ConsoleHelper.ShowHeader("CANCEL FACILITY BOOKING");
+        Console.WriteLine($"  Booking reference: FAC-{booking.FacilityReservationId}");
+        Console.WriteLine($"  Facility:          {booking.FacilityName}");
+        Console.WriteLine($"  Service:           {booking.ServiceName}");
+        Console.WriteLine($"  Date:              {booking.ReservationDate:yyyy-MM-dd}");
+        Console.WriteLine($"  Start time:        {booking.StartTime:HH:mm}");
+        Console.WriteLine();
+        Console.WriteLine("============================================================");
+        Console.WriteLine();
+
+        string? choice = ReservationInput.ReadText("Are you sure you want to cancel? (y/n): ");
+        if (choice != "y")
+        {
+            Console.WriteLine();
+            Console.WriteLine("  Cancellation process stopped.");
+            ConsoleHelper.Pause();
+            return;
+        }
+
+        List<FacilityReservationErrors> errors = new FacilityReservationLogic().CancelBooking(booking.FacilityReservationId);
+        if (errors.Count == 0)
+        {
+            Console.WriteLine("  Booking cancelled");
+            ConsoleHelper.Pause();
+            return;
+        }
+
+        foreach (var error in errors)
+        {
+            string errorMessage = error switch
+                                        {
+                                            FacilityReservationErrors.HotelReservationCancelled => "Hotel's reservation is cancelled and cannot modify or cancel this booking",
+                                            FacilityReservationErrors.BookingAlreadyCancelled => "This booking is already cancelled",
+                                            FacilityReservationErrors.StartTimePassed => "The start time for this booking has already passed and cannot cancel",
+                                            _ => "Please check your input and try again."
+                                        };
+            Console.WriteLine(errorMessage);
+        }
+        ConsoleHelper.Pause();
+    }
 }
