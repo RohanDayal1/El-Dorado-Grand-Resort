@@ -91,14 +91,16 @@ public class AdminLogic
             roomTypes.Add(roomType);
         }
 
-        decimal totalCost = new ReservationLogic().CalculateTotalCost(newCheckInDate, newCheckOutDate, roomTypes);
+        decimal newFullPrice = new ReservationLogic().CalculateTotalCost(newCheckInDate, newCheckOutDate, roomTypes);
+
+        decimal priceAfterCodeDiscount = newFullPrice - new DiscountCodeLogic().CalculateCodeDiscount(newFullPrice, currentReservation.DiscountPercentage);
 
         currentReservation.CheckInDate = newCheckInDate;
         currentReservation.CheckOutDate = newCheckOutDate;
 
-        currentReservation.PointsUsed = new LoyaltyLogic().LimitPointsToCost(currentReservation.PointsUsed, totalCost);
+        currentReservation.PointsUsed = new LoyaltyLogic().LimitPointsToCost(currentReservation.PointsUsed, priceAfterCodeDiscount);
         decimal discount = new LoyaltyLogic().CalculatePointsDiscount(currentReservation.PointsUsed);
-        currentReservation.TotalCost = totalCost - discount;
+        currentReservation.TotalCost = priceAfterCodeDiscount - discount;
 
         AdminAccess.SaveReservationEdit(currentReservation, roomIdReplacements);
 
