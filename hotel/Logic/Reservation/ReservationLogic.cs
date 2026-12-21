@@ -128,6 +128,7 @@ public class ReservationLogic
         int children,
         List<ReservationRoomModel> selectedRooms,
         DateTime today,
+        string? discountCodeUsed,
         int resortLocationId = 1
     )
     {
@@ -141,6 +142,7 @@ public class ReservationLogic
             today,
             false,
             0,
+            discountCodeUsed,
             resortLocationId
         );
     }
@@ -154,6 +156,7 @@ public class ReservationLogic
         List<ReservationRoomModel> selectedRooms,
         DateTime today,
         int pointsUsed,
+        string? discountCodeUsed,
         int resortLocationId = 1
     )
     {
@@ -171,6 +174,7 @@ public class ReservationLogic
             today,
             true,
             pointsUsed,
+            discountCodeUsed,
             resortLocationId
         );
     }
@@ -185,6 +189,7 @@ public class ReservationLogic
         DateTime today,
         bool useExistingUser,
         int pointsUsed,
+        string? discountCodeUsed,
         int resortLocationId
     )
     {
@@ -217,6 +222,19 @@ public class ReservationLogic
             selectedTypes
         );
 
+        int discountPercentage = 0;
+        if (discountCodeUsed != null)
+        {
+            List<DiscountCodeErrors> errors = new DiscountCodeLogic().ValidateCodeForBooking(discountCodeUsed);
+            if (errors.Count > 0)
+                throw new InvalidOperationException("The discount code is not valid.");
+
+            DiscountCodeModel discountcode = new DiscountCodeLogic().GetDiscountCode(discountCodeUsed)!;
+            discountPercentage = discountcode.Percentage;
+        }
+
+        cost = cost - new DiscountCodeLogic().CalculateCodeDiscount(cost, discountPercentage);
+
         var reservation = new ReservationModel
         {
             ReservationCode = GenerateReservationCode(),
@@ -227,6 +245,8 @@ public class ReservationLogic
             TotalCost = cost - new LoyaltyLogic().CalculatePointsDiscount(pointsUsed),
             Status = "confirmed",
             PointsUsed = pointsUsed,
+            DiscountCodeUsed = discountCodeUsed,
+            DiscountPercentage = discountPercentage,
             ResortLocationId = resortLocationId
         };
 
@@ -280,6 +300,9 @@ public class ReservationLogic
         List<RoomTypeModel> selectedTypes = GetSelectedRoomTypes(selectedRooms, availableRooms, roomTypes);
 
         reservation.TotalCost = CalculateTotalCost(reservation.CheckInDate, reservation.CheckOutDate, selectedTypes);
+
+        reservation.TotalCost -= new DiscountCodeLogic().CalculateCodeDiscount(reservation.TotalCost, reservation.DiscountPercentage);
+
         reservation.PointsUsed = new LoyaltyLogic().LimitPointsToCost(reservation.PointsUsed, reservation.TotalCost);
         decimal discount = new LoyaltyLogic().CalculatePointsDiscount(reservation.PointsUsed);
         reservation.TotalCost -= discount;

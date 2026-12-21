@@ -31,6 +31,7 @@ public static class DatabaseInitializer
             DROP TABLE IF EXISTS Room_Type;
             DROP TABLE IF EXISTS User;
             DROP TABLE IF EXISTS ResortLocation;
+            DROP TABLE IF EXISTS Discount_Code;
         "
         );
 
@@ -94,9 +95,12 @@ public static class DatabaseInitializer
                 Status TEXT NOT NULL DEFAULT 'confirmed'
                     CHECK (Status IN ('confirmed','cancelled')),
                 PointsUsed INTEGER NOT NULL DEFAULT 0,
+                DiscountCodeUsed TEXT,
+                DiscountPercentage INTEGER NOT NULL DEFAULT 0,
                 CHECK (CheckOutDate > CheckInDate),
                 FOREIGN KEY (User_Id) REFERENCES User(User_Id) ON DELETE RESTRICT,
-                FOREIGN KEY (ResortLocationId) REFERENCES ResortLocation(ResortLocationId) ON DELETE RESTRICT
+                FOREIGN KEY (ResortLocationId) REFERENCES ResortLocation(ResortLocationId) ON DELETE RESTRICT,
+                FOREIGN KEY (DiscountCodeUsed) REFERENCES Discount_Code(DiscountCode) ON DELETE RESTRICT
             );
 
             CREATE TABLE Review (
@@ -220,6 +224,13 @@ public static class DatabaseInitializer
             CREATE INDEX IX_Activity_Reservation_Activity_Date_Status
                 ON Activity_Reservation (Activity_Id, ReservationDate, Status);
 
+            CREATE TABLE Discount_Code (
+                DiscountCodeId INTEGER PRIMARY KEY,
+                DiscountCode TEXT NOT NULL UNIQUE,
+                Percentage INTEGER NOT NULL CHECK (Percentage >= 1 AND Percentage <= 25),
+                ExpirationDate TEXT NOT NULL,
+                Status TEXT NOT NULL DEFAULT 'active' CHECK (Status = 'active' OR Status = 'inactive')
+            );
         "
         );
 
@@ -377,6 +388,11 @@ public static class DatabaseInitializer
                 (12, 6, 'Chocolate cake', 3, 8.50),
                 (13, 6, 'Coffee or tea', 2, 3.50),
                 (14, 6, 'Soft drink', 1, 3.75);
+
+        INSERT INTO Discount_Code (DiscountCodeId, DiscountCode, Percentage, ExpirationDate) VALUES
+                (1, 'SPRING5', 5, '2027-01-01'),
+                (2, 'WINTER10', 10, '2027-01-01'),
+                (3, 'SUMMER15', 15, '2027-01-01');
         "
         );
     }

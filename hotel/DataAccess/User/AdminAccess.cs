@@ -64,7 +64,9 @@ public static class AdminAccess
                             Children,
                             TotalCost,
                             Status,
-                            PointsUsed
+                            PointsUsed,
+                            DiscountCodeUsed,
+                            DiscountPercentage
                             FROM Reservation
                             INNER JOIN User ON Reservation.User_Id = User.User_Id
                             INNER JOIN ResortLocation ON ResortLocation.ResortLocationId = Reservation.ResortLocationId

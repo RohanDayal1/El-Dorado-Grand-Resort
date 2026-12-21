@@ -24,7 +24,8 @@ public static class ReservationsAccess
         return connection.Query<ReservationModel>(
             @"
             SELECT r.Reservation_Id AS ReservationId, r.ReservationCode, r.User_Id AS UserId, r.ResortLocationId, rl.Name AS ResortLocationName,
-                   r.CheckInDate, r.CheckOutDate, r.Adults, r.Children, r.TotalCost, r.Status, r.PointsUsed
+                   r.CheckInDate, r.CheckOutDate, r.Adults, r.Children, r.TotalCost, r.Status, r.PointsUsed,
+                   r.DiscountCodeUsed, r.DiscountPercentage
             FROM Reservation r JOIN ResortLocation rl ON rl.ResortLocationId = r.ResortLocationId
             WHERE r.User_Id = @UserId
             AND Status = 'confirmed'
@@ -126,9 +127,11 @@ public static class ReservationsAccess
         int reservationId = connection.QuerySingle<int>(
             @"
             INSERT INTO Reservation
-                (ReservationCode, User_Id, ResortLocationId, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed)
+                (ReservationCode, User_Id, ResortLocationId, CheckInDate, CheckOutDate, Adults, Children, TotalCost, Status, PointsUsed,
+                    DiscountCodeUsed, DiscountPercentage)
             VALUES
-                (@ReservationCode, @UserId, @ResortLocationId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status, @PointsUsed);
+                (@ReservationCode, @UserId, @ResortLocationId, @CheckInDate, @CheckOutDate, @Adults, @Children, @TotalCost, @Status, @PointsUsed,
+                    @DiscountCodeUsed, @DiscountPercentage);
             SELECT last_insert_rowid();",
             new
             {
@@ -141,7 +144,9 @@ public static class ReservationsAccess
                 reservation.Children,
                 reservation.TotalCost,
                 reservation.Status,
-                reservation.PointsUsed
+                reservation.PointsUsed,
+                reservation.DiscountCodeUsed,
+                reservation.DiscountPercentage
             },
             transaction
         );
