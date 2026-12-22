@@ -403,26 +403,29 @@ public static class AdminMenu
 
     public static void NewHotelRoom()
     {
+        ConsoleHelper.ClearScreen();
+        if (new ResortLocationsLogic().GetAll(true).Count == 0)
+        {
+            Console.WriteLine("Add an active resort location first.");
+            ConsoleHelper.Pause();
+            return;
+        }
+        ResortLocationModel? location = ChooseResortLocation(true);
+        if (location == null)
+        {
+            return;
+        }
+        int locationId = location.ResortLocationId;
+
         while (true)
         {
             ConsoleHelper.ClearScreen();
-            if (new ResortLocationsLogic().GetAll(true).Count == 0)
-            {
-                Console.WriteLine("Add an active resort location first.");
-                ConsoleHelper.Pause();
+            int? roomNumber = ReadInputInt("Room number (101-120, 201-220, 301-320, 401-420): ");
+            if (roomNumber == null)
                 return;
-            }
-            ResortLocationModel? location = ChooseResortLocation(true);
-            if (location == null)
-            {
-                return;
-            }
-            int locationId = location.ResortLocationId;
-
-            int roomNumber = ReadInputInt("Room number (101-120, 201-220, 301-320, 401-420): ");
 
             var logic = new AdminLogic();
-            RoomModel? searchedRoom = logic.GetRoomByRoomNumber(roomNumber, locationId);
+            RoomModel? searchedRoom = logic.GetRoomByRoomNumber(roomNumber.Value, locationId);
 
             if (searchedRoom != null && searchedRoom.Status == "inactive")
             {   
@@ -437,7 +440,7 @@ public static class AdminMenu
                     }
                     else if (choice == "y" || choice == "Y")
                     {
-                        logic.ActivateRoom(roomNumber, locationId);
+                        logic.ActivateRoom(roomNumber.Value, locationId);
                         Console.WriteLine("Room activated");
                         return;
                     }
@@ -464,13 +467,15 @@ public static class AdminMenu
             Console.WriteLine("Choose a room type");
             foreach (var roomtype in allRoomTypes)
             {
-                Console.WriteLine($"[{roomtype.Room_Type_Id}] {roomtype.Name}");
+                Console.WriteLine($"  [{roomtype.Room_Type_Id}] {roomtype.Name}");
             }
-            int roomTypeId = ReadInputInt("Option: ");
+            int? roomTypeId = ReadInputInt("Option: ");
+            if (roomTypeId == null)
+                return;
 
             List<int> allExistingRoomNumbers = logic.GetAllRoomNumbers(locationId);
 
-            var errors = logic.ValidateRoom(roomNumber, allRoomTypes, roomTypeId, allExistingRoomNumbers);
+            var errors = logic.ValidateRoom(roomNumber.Value, allRoomTypes, roomTypeId.Value, allExistingRoomNumbers);
             if (errors.Count > 0)
             {
                 foreach (var error in errors)
@@ -489,7 +494,7 @@ public static class AdminMenu
                 continue;
             }
 
-            RoomModel room = new RoomModel{RoomNumber = roomNumber, Room_Type_Id = roomTypeId, ResortLocationId = locationId};
+            RoomModel room = new RoomModel{RoomNumber = roomNumber.Value, Room_Type_Id = roomTypeId.Value, ResortLocationId = locationId};
             string? roomTypeName = allRoomTypes.FirstOrDefault(roomtype => roomtype.Room_Type_Id == room.Room_Type_Id)?.Name;
 
             List<string> lines = new()
@@ -528,13 +533,17 @@ public static class AdminMenu
                 return;
             }
 
-            int Capacity = ReadInputInt("Capacity: ");
+            int? Capacity = ReadInputInt("Capacity: ");
+            if (Capacity == null)
+                return;
 
             decimal PricePerNight;
             while (true)
             {
-                Console.Write("Price per night: ");
-                string? inputPrice = Console.ReadLine()?.Trim();
+                string? inputPrice = ReadInput("Price per night: ");
+                if (inputPrice == null)
+                    return;
+
                 if (!decimal.TryParse(inputPrice, out PricePerNight))
                 {
                     Console.WriteLine("Invalid input");
@@ -548,12 +557,14 @@ public static class AdminMenu
             {
                 return;
             }
+            if (BedType.Length > 0)
+                BedType = char.ToUpper(BedType[0]) + BedType.Substring(1).ToLower();
             
             RoomTypeModel roomtype = new RoomTypeModel 
                                     {
                                         Name = RoomTypeName, 
                                         Description = RoomTypeDescription, 
-                                        Capacity = Capacity, 
+                                        Capacity = Capacity.Value, 
                                         PricePerNight = PricePerNight, 
                                         BedType = BedType
                                     };
@@ -601,18 +612,21 @@ public static class AdminMenu
 
     public static void ShowEditRoomTypeOfRoom()
     {
+        ResortLocationModel? location = ChooseResortLocation();
+        if (location == null)
+        {
+            return;
+        }
+
         while (true)
         {
             ConsoleHelper.ClearScreen();
-            ResortLocationModel? location = ChooseResortLocation();
-            if (location == null)
-            {
+            int? roomNumber = ReadInputInt("Room number: ");
+            if (roomNumber == null)
                 return;
-            }
-            int roomNumber = ReadInputInt("Room number: ");
 
             var logic = new AdminLogic();
-            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber, location.ResortLocationId);
+            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber.Value, location.ResortLocationId);
             if (errors.Count > 0)
             {
                 foreach (var error in errors)
@@ -640,11 +654,13 @@ public static class AdminMenu
             Console.WriteLine("Choose a room type");
             foreach (var roomtype in allRoomTypes)
             {
-                Console.WriteLine($"[{roomtype.Room_Type_Id}] {roomtype.Name}");
+                Console.WriteLine($"  [{roomtype.Room_Type_Id}] {roomtype.Name}");
             }
-            int roomTypeId = ReadInputInt("Option: ");
+            int? roomTypeId = ReadInputInt("Option: ");
+            if (roomTypeId == null)
+                return;
 
-            bool result = logic.ValidateRoomTypeId(allRoomTypes, roomTypeId);
+            bool result = logic.ValidateRoomTypeId(allRoomTypes, roomTypeId.Value);
             if (!result)
             {
                 Console.WriteLine("Choose a valid room type.");
@@ -667,7 +683,7 @@ public static class AdminMenu
                 break;
             }
 
-            logic.EditRoomTypeOfRoom(roomNumber, roomTypeId, location.ResortLocationId);
+            logic.EditRoomTypeOfRoom(roomNumber.Value, roomTypeId.Value, location.ResortLocationId);
             Console.WriteLine("Changes applied");
             break;
         }
@@ -678,12 +694,14 @@ public static class AdminMenu
         while (true)
         {
             ConsoleHelper.ClearScreen();
-            int roomTypeId = ReadInputInt("Roomtype id to edit: ");
+            int? roomTypeId = ReadInputInt("Roomtype id to edit: ");
+            if (roomTypeId == null)
+                return;
 
             var logic = new AdminLogic();
             List<RoomTypeModel> allRoomTypes = logic.GetAllRoomTypes();
 
-            var roomtypeidErrors = logic.ValidateRoomTypeId(allRoomTypes, roomTypeId);
+            var roomtypeidErrors = logic.ValidateRoomTypeId(allRoomTypes, roomTypeId.Value);
             if (!roomtypeidErrors)
             {
                 Console.WriteLine("Not a valid roomtype id.");
@@ -703,13 +721,17 @@ public static class AdminMenu
                 return;
             }
 
-            int newCapacity = ReadInputInt("New capacity: ");
+            int? newCapacity = ReadInputInt("New capacity: ");
+            if (newCapacity == null)
+                return;
 
             decimal newPricePerNight;
             while (true)
             {
-                Console.Write("New price per night: ");
-                string? inputPrice = Console.ReadLine()?.Trim();
+                string? inputPrice = ReadInput("  Price per night: ");
+                if (inputPrice == null)
+                    return;
+
                 if (!decimal.TryParse(inputPrice, out newPricePerNight))
                 {
                     Console.WriteLine("Invalid input");
@@ -723,12 +745,14 @@ public static class AdminMenu
             {
                 return;
             }
+            if (newBedType.Length > 0)
+                newBedType = char.ToUpper(newBedType[0]) + newBedType.Substring(1).ToLower();
 
             RoomTypeModel roomtype = new RoomTypeModel 
-                                    {   Room_Type_Id = roomTypeId,
+                                    {   Room_Type_Id = roomTypeId.Value,
                                         Name = newRoomTypeName, 
                                         Description = NewRoomTypeDescription, 
-                                        Capacity = newCapacity, 
+                                        Capacity = newCapacity.Value, 
                                         PricePerNight = newPricePerNight, 
                                         BedType = newBedType
                                     };
@@ -775,19 +799,22 @@ public static class AdminMenu
 
     public static void ShowRoomDeactivation()
     {
+        ResortLocationModel? location = ChooseResortLocation();
+        if (location == null)
+        {
+            return;
+        }
+
         while (true)
         {
             ConsoleHelper.ClearScreen();
-            ResortLocationModel? location = ChooseResortLocation();
-            if (location == null)
-            {
+            int? roomNumber = ReadInputInt("Room number: ");
+            if (roomNumber == null)
                 return;
-            }
-            int roomNumber = ReadInputInt("Room number: ");
 
             var logic = new AdminLogic();
 
-            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber, location.ResortLocationId);
+            List<RoomErrors> errors = logic.ValidateRoomDeactivation(roomNumber.Value, location.ResortLocationId);
             if (errors.Contains(RoomErrors.RoomAlreadyDeactivated))
             {
                 Console.WriteLine("Room is already deactivated");
@@ -826,7 +853,7 @@ public static class AdminMenu
                 Console.WriteLine("No room got deactivated");
                 break;
             }
-            logic.DeactivateRoom(roomNumber, location.ResortLocationId);
+            logic.DeactivateRoom(roomNumber.Value, location.ResortLocationId);
             Console.WriteLine("Room deactivated");
             break;
         }
@@ -834,37 +861,12 @@ public static class AdminMenu
 
     public static string? ReadInput(string message)
     {
-        while (true)
-        {
-            Console.Write($"{message}");
-
-            ConsoleKeyInfo key = Console.ReadKey(true);
-
-            if (key.Key == ConsoleKey.Escape)
-            {
-                Console.WriteLine();
-                return null;
-            }
-
-            string? input = Console.ReadLine()?.Trim();
-            if (input == null || input == "q" || input == "Q") {return null;}
-            return input;
-        }
+        return ReservationInput.ReadText(message, keepCapitals: true);
     }
 
-    public static int ReadInputInt(string message)
+    public static int? ReadInputInt(string message)
     {
-        while (true)
-        {
-            Console.Write(message);
-            string? input = Console.ReadLine()?.Trim();
-            if (!int.TryParse(input, out int intOutput))
-            {
-                Console.WriteLine("Invalid input");
-                continue;
-            }
-            return intOutput;
-        }
+        return ReservationInput.ReadInt(message);
     }
 
     public static bool ShowConfirmation(List<string> lines)
