@@ -137,7 +137,9 @@ public static class DiscountCodeMenu
                 }
             }
 
-            int discountPercentage = AdminMenu.ReadInputInt("Percentage (between 1 and 25): ");
+            int? discountPercentage = AdminMenu.ReadInputInt("Percentage (between 1 and 25): ");
+            if (discountPercentage == null)
+                return;
             while (true)
             {
                 Console.Write("New expiration date: ");
@@ -153,7 +155,7 @@ public static class DiscountCodeMenu
             DiscountCodeModel discount = new DiscountCodeModel 
                 {
                     DiscountCode = newlyCode, 
-                    Percentage = discountPercentage,
+                    Percentage = discountPercentage.Value,
                     ExpirationDate = newExpirationDate
                 };
             
@@ -184,7 +186,9 @@ public static class DiscountCodeMenu
     public static void ShowEditDiscountCode(DiscountCodeModel code)
     {
         ConsoleHelper.ClearScreen();
-        int newPercentage = AdminMenu.ReadInputInt("New percentage: ");
+        int? newPercentage = AdminMenu.ReadInputInt("New percentage: ");
+        if (newPercentage == null)
+            return;
 
         Console.Write("New expiration date: ");
         string? newdate = Console.ReadLine();
@@ -197,7 +201,7 @@ public static class DiscountCodeMenu
         DiscountCodeModel editedCode = new DiscountCodeModel 
             {
                 DiscountCode = code.DiscountCode,
-                Percentage = newPercentage,
+                Percentage = newPercentage.Value,
                 ExpirationDate = newExpirationDate
             };
         

@@ -27,7 +27,7 @@ public static class ReservationPresentation
 
             foreach (ReservationModel reservation in reservations)
             {
-                options.Add($"[{counter}] |  {reservation.ResortLocationName} | {reservation.ReservationCode}, {reservation.CheckInDate} - {reservation.CheckOutDate} | {reservation.Status}");
+                options.Add($"[{counter}] |  {reservation.ResortLocationName} | {reservation.ReservationCode}, {reservation.CheckInDate:yyyy-MM-dd} - {reservation.CheckOutDate:yyyy-MM-dd} | {reservation.Status}");
                 counter++;
             }
 
@@ -39,7 +39,7 @@ public static class ReservationPresentation
             ReservationModel selectedReservation = reservations[num];
 
             string reservationDetails =
-                $"    Resort: {selectedReservation.ResortLocationName}\n" +
+                $"    Resort:           {selectedReservation.ResortLocationName}\n" +
                 $"    Reservation code: {selectedReservation.ReservationCode}\n" +
                 $"    Check-in:         {selectedReservation.CheckInDate:yyyy-MM-dd}\n" +
                 $"    Check-out:        {selectedReservation.CheckOutDate:yyyy-MM-dd}\n" +
@@ -49,26 +49,27 @@ public static class ReservationPresentation
                 $"    Children:         {selectedReservation.Children}\n" +
                 $"    Total:            {selectedReservation.TotalCost}\n";
 
-            List<FacilityReservationModel> bookingsForStay = facilityBookings
-                .Where(booking => booking.ReservationId == selectedReservation.ReservationId)
-                .ToList();
+            // List<FacilityReservationModel> bookingsForStay = facilityBookings
+            //     .Where(booking => booking.ReservationId == selectedReservation.ReservationId)
+            //     .ToList();
 
-            if (bookingsForStay.Count > 0)
-            {
-                reservationDetails += "\n    FACILITY BOOKINGS:\n";
+            // if (bookingsForStay.Count > 0)
+            // {
+            //     reservationDetails += "\n    FACILITY BOOKINGS:\n";
 
-                foreach (FacilityReservationModel booking in bookingsForStay)
-                {
-                    reservationDetails += FacilityReservationMenu.GetBookingDetails(booking);
-                }
-            }
+            //     foreach (FacilityReservationModel booking in bookingsForStay)
+            //     {
+            //         reservationDetails += FacilityReservationMenu.GetBookingDetails(booking);
+            //     }
+            // }
 
             ReviewModel? review = new ReviewLogic().GetByReservationId(selectedReservation.ReservationId);
             int action = ConsoleHelper.SelectionMenu(new List<string>
             {
                 "Modify reservation",
                 "Cancel reservation",
-                review == null ? "Leave a review" : "View my review"
+                review == null ? "Leave a review" : "View my review",
+                "Facility bookings"
             }, "RESERVATION DETAILS", "Choose what you want to do", null, reservationDetails);
 
             if (action == -1)
@@ -100,6 +101,10 @@ public static class ReservationPresentation
             else if (action == 2)
             {
                 ReviewMenu.Start(selectedReservation);
+            }
+            else if (action == 3)
+            {
+                FacilityReservationMenu.ShowBookings(account, selectedReservation);
             }
         }
     }
@@ -165,5 +170,4 @@ public static class ReservationPresentation
 
         ConsoleHelper.WaitForEnter();
     }
-
 }
