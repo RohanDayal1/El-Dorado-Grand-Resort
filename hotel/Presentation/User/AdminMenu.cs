@@ -837,6 +837,15 @@ public static class AdminMenu
         while (true)
         {
             Console.Write($"{message}");
+
+            ConsoleKeyInfo key = Console.ReadKey(true);
+
+            if (key.Key == ConsoleKey.Escape)
+            {
+                Console.WriteLine();
+                return null;
+            }
+
             string? input = Console.ReadLine()?.Trim();
             if (input == null || input == "q" || input == "Q") {return null;}
             return input;
@@ -949,7 +958,7 @@ public static class AdminMenu
 
         while (true)
         {
-            string? choice = ReadInput("Choose a room number for additional information, q to go back: ");
+            string? choice = ReadInput("Enter a room number for additional information, esc to go back: ");
             if (choice == null) {return;}
 
             if (!int.TryParse(choice, out int number))
@@ -978,6 +987,7 @@ public static class AdminMenu
             Console.WriteLine($"Room number:  {chosenRoom.RoomNumber}");
             Console.WriteLine($"Room type:    {chosenRoom.Name}");
             Console.WriteLine($"Capacity:     {chosenRoom.Capacity}");
+            Console.WriteLine($"Price:        {chosenRoom.PricePerNight:C}");
             Console.WriteLine($"Availability: {chosenRoom.RoomAvailability}");
             Console.WriteLine();
         }
