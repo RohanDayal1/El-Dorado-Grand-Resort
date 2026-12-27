@@ -11,6 +11,9 @@ public static class ReservationPresentation
         List<FacilityReservationModel> facilityBookings =
             new FacilityReservationLogic().GetByUserId(account.UserId);
 
+        List<ActivityReservationModel> activityBookings =
+            new ActivityReservationLogic().GetByUserId(account.UserId);
+
         if (reservations.Count == 0)
         {
             ConsoleHelper.ShowHeader("YOUR RESERVATIONS");
@@ -60,6 +63,24 @@ public static class ReservationPresentation
                 foreach (FacilityReservationModel booking in bookingsForStay)
                 {
                     reservationDetails += FacilityReservationMenu.GetBookingDetails(booking);
+                }
+            }
+
+            List<ActivityReservationModel> activitiesForStay = activityBookings
+                .Where(booking => booking.ReservationId == selectedReservation.ReservationId)
+                .ToList();
+
+            reservationDetails += "\n    ACTIVITY BOOKINGS:\n";
+            if (activitiesForStay.Count == 0)
+            {
+                reservationDetails += "    No activities are linked to this reservation.\n";
+            }
+            else
+            {
+                foreach (ActivityReservationModel booking in activitiesForStay)
+                {
+                    reservationDetails += ActivityReservationMenu.GetBookingDetails(booking);
+                    reservationDetails += "\n";
                 }
             }
 
