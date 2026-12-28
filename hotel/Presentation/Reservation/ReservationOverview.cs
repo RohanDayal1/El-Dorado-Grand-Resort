@@ -55,6 +55,8 @@ public static class ReservationOverview
         List<RoomModel> rooms = roomsLogic.GetByReservationId(reservation.ReservationId);
         List<FacilityReservationModel> facilities = new FacilityReservationLogic()
             .GetByReservationId(reservation.ReservationId);
+        List<ActivityReservationModel> activities = new ActivityReservationLogic()
+            .GetByReservationId(reservation.ReservationId);
 
         ConsoleHelper.ClearScreen();
         Console.WriteLine(Border);
@@ -115,6 +117,21 @@ public static class ReservationOverview
                 Console.WriteLine($"  Party size: {facility.PartySize}  |  Status: {facility.Status}");
                 Console.WriteLine($"  Total cost: {facility.TotalCost:C}");
                 Console.WriteLine();
+            }
+        }
+
+        Console.WriteLine(Border);
+        Console.WriteLine("  BOOKED ACTIVITIES");
+        Console.WriteLine("  ------------------------------------------------------------");
+        if (activities.Count == 0)
+        {
+            Console.WriteLine("  No activities are linked to this reservation.");
+        }
+        else
+        {
+            foreach (ActivityReservationModel activity in activities)
+            {
+                ActivityReservationMenu.ShowBooking(activity);
             }
         }
 

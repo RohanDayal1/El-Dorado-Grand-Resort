@@ -2,6 +2,14 @@ public static class ActivitiesMenu
 {
     public static void Start(AccountModel? account = null)
     {
+        if (account == null)
+        {
+            ConsoleHelper.ShowHeader("ACTIVITIES");
+            Console.WriteLine("  Please log in from the home menu to view and book activities.");
+            ConsoleHelper.WaitForEnter();
+            return;
+        }
+
         var locations = new ResortLocationsLogic().GetAll(true);
         if (locations.Count == 0) return;
         int locationChoice = ConsoleHelper.SelectionMenu(locations.Select(location => $"{location.Name} | {location.Address}").ToList(), "CHOOSE RESORT LOCATION", "Choose a location to view its activities");
@@ -28,11 +36,15 @@ public static class ActivitiesMenu
 
             string category = categories[choice];
             var categoryActivities = activitiesLogic.GetActivitiesByCategory(activities, category);
-            ShowActivities(category, categoryActivities);
+            ShowActivities(account, category, categoryActivities);
         }
     }
 
-    private static void ShowActivities(string category, List<ActivityModel> activities)
+    private static void ShowActivities(
+        AccountModel account,
+        string category,
+        List<ActivityModel> activities
+    )
     {
         List<string> activityNames = new List<string>();
         foreach (ActivityModel activity in activities)
@@ -47,23 +59,26 @@ public static class ActivitiesMenu
                 return;
 
             ActivityModel selectedActivity = activities[choice];
-            ConsoleHelper.ShowHeader(selectedActivity.Name.ToUpper());
-            ShowActivityDetails(selectedActivity);
-            ConsoleHelper.Pause("  Press any key to return to the activities...");
+            int action = ConsoleHelper.SelectionMenu(
+                new List<string> { "Book this activity" },
+                selectedActivity.Name.ToUpper(),
+                "Choose to book, or press Esc to return to the activities",
+                information: GetActivityDetails(selectedActivity)
+            );
+            if (action == -1 || action == -2)
+                continue;
+
+            ActivityReservationMenu.Start(account, selectedActivity);
         }
     }
 
-    private static void ShowActivityDetails(ActivityModel activity)
+    private static string GetActivityDetails(ActivityModel activity)
     {
         string description = activity.Description.Replace(". ", $".{Environment.NewLine}{Environment.NewLine}  ");
-        Console.WriteLine($"  {description}");
-        Console.WriteLine();
-
-        Console.WriteLine($"  Price per person:  €{activity.PricePerPerson}");
-        Console.WriteLine($"  Duration:          {activity.DurationMinutes} minutes");
-        Console.WriteLine($"  Departure point:   {activity.Location}");
-        Console.WriteLine();
-        Console.WriteLine("  Ready to explore? Contact reception or call the hotel");
-        Console.WriteLine("  to reserve your place!");
+        return $"  {description}\n\n"
+            + $"  Price per person:  {activity.PricePerPerson:C}\n"
+            + $"  Duration:          {activity.DurationMinutes} minutes\n"
+            + $"  Departure point:   {activity.Location}\n"
+            + $"  Daily departure:   {activity.DepartureTime}\n";
     }
 }
