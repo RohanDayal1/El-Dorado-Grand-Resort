@@ -14,5 +14,8 @@ public enum FacilityReservationErrors
     OutsideOpeningHours,
     PartySizeBelowOne,
     PartySizeExceedsGuestCount,
-    InsufficientCapacity
+    InsufficientCapacity,
+    StartTimePassed,
+    HotelReservationCancelled,
+    BookingAlreadyCancelled
 }

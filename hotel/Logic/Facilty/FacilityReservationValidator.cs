@@ -94,4 +94,15 @@ public static class FacilityReservationValidator
     {
         return appointmentDate.Date >= checkInDate.Date && appointmentDate.Date < checkOutDate.Date;
     }
+
+    public static List<FacilityReservationErrors> ValidateManageBooking(FacilityReservationModel booking, 
+        ReservationModel reservation, DateTime now)
+    {
+        List<FacilityReservationErrors> errors = [];
+
+        if (reservation.Status == "cancelled") {errors.Add(FacilityReservationErrors.HotelReservationCancelled); return errors;}
+        if (booking.Status == "cancelled") {errors.Add(FacilityReservationErrors.BookingAlreadyCancelled); return errors;}
+        if (now >= booking.StartTime) {errors.Add(FacilityReservationErrors.StartTimePassed); return errors;}
+        return errors;
+    }
 }

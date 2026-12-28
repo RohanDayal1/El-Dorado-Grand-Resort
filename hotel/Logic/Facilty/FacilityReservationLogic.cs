@@ -215,4 +215,68 @@ public class FacilityReservationLogic
     {
         return FacilityReservationsAccess.GetByUserId(userId);
     }
+
+    public List<FacilityReservationErrors> CancelBooking(int facilityreservationid)
+    {
+        List<FacilityReservationErrors> errors = [];
+        FacilityReservationModel? booking = FacilityReservationsAccess.GetByFacilityReservationId(facilityreservationid);
+        if (booking == null)
+        {
+            errors.Add(FacilityReservationErrors.ReservationNotFound);
+            return errors;
+        }
+        ReservationModel? reservation = ReservationsAccess.GetById(booking.ReservationId);
+
+        errors = FacilityReservationValidator.ValidateManageBooking(booking, reservation, DateTime.Now);
+        if (errors.Count == 0)
+        {
+            FacilityReservationsAccess.CancelFacilityBooking(facilityreservationid);
+        }
+        return errors;
+    }
+
+    public List<FacilityReservationErrors> ModifyBooking(AccountModel account, int facilityReservationId, 
+        DateTime newStartTime, int newPartySize)
+    {
+        List<FacilityReservationErrors> errors = [];
+        FacilityReservationModel? booking = FacilityReservationsAccess.GetByFacilityReservationId(facilityReservationId);
+        if (booking == null)
+        {
+            errors.Add(FacilityReservationErrors.ReservationNotFound);
+            return errors;
+        }
+
+        ReservationModel? hotelReservation = ReservationsAccess.GetById(booking.ReservationId);
+        FacilityServiceModel? service = FacilitiesAccess.GetServiceById(booking.FacilityServiceId);
+        FacilityModel? facility = service == null ? null : FacilitiesAccess.GetById(booking.FacilityId);
+
+        errors = FacilityReservationValidator.ValidateManageBooking(booking, hotelReservation, DateTime.Now);
+        if (errors.Count > 0)
+            return errors;
+
+        if (service == null || facility == null)
+        {
+            errors.Add(FacilityReservationErrors.FacilityNotFound);
+            errors.Add(FacilityReservationErrors.ServiceNotFound);
+            return errors;
+        }
+
+        List<FacilityReservationModel> otherBookingsForNewDate = FacilityReservationsAccess
+            .GetConfirmedByFacilityAndDate(booking.FacilityId, newStartTime.Date)
+            .Where(b => b.FacilityReservationId != booking.FacilityReservationId)
+            .ToList();
+
+        errors = ValidateReservation(account, hotelReservation, facility, service, newStartTime, newPartySize, otherBookingsForNewDate, DateTime.Now);
+        if (errors.Count > 0 || service == null)
+            return errors;
+
+        booking.ReservationDate = newStartTime.Date;
+        booking.StartTime = newStartTime;
+        booking.EndTime = CalculateEndTime(newStartTime, service.DurationMinutes);
+        booking.PartySize = newPartySize;
+        booking.TotalCost = CalculateTotalCost(service, newPartySize);
+
+        FacilityReservationsAccess.ModifyBooking(booking);
+        return errors;
+    }
 }
