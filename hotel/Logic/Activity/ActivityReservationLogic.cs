@@ -54,6 +54,7 @@ public class ActivityReservationLogic
             .Where(booking =>
                 booking.ActivityId == activity.ActivityId
                 && booking.ReservationDate.Date == date.Date
+                && booking.Status == "confirmed"
             )
             .Sum(booking => booking.PartySize);
         return Math.Max(0, activity.Capacity - bookedPlaces);
