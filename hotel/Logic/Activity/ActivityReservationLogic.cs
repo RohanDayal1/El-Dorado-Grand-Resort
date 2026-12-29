@@ -1,5 +1,3 @@
-using System.Globalization;
-
 public class ActivityReservationLogic
 {
     public List<ReservationModel> GetEligibleStays(
@@ -25,7 +23,7 @@ public class ActivityReservationLogic
         TimeOnly departureTime = TimeOnly.ParseExact(
             activity.DepartureTime,
             "HH:mm",
-            CultureInfo.InvariantCulture
+            null
         );
         return date.Date.Add(departureTime.ToTimeSpan());
     }
