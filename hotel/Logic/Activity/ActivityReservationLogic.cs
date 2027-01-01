@@ -1,5 +1,3 @@
-using System.Globalization;
-
 public class ActivityReservationLogic
 {
     public List<ReservationModel> GetEligibleStays(
@@ -25,7 +23,7 @@ public class ActivityReservationLogic
         TimeOnly departureTime = TimeOnly.ParseExact(
             activity.DepartureTime,
             "HH:mm",
-            CultureInfo.InvariantCulture
+            null
         );
         return date.Date.Add(departureTime.ToTimeSpan());
     }
@@ -54,6 +52,7 @@ public class ActivityReservationLogic
             .Where(booking =>
                 booking.ActivityId == activity.ActivityId
                 && booking.ReservationDate.Date == date.Date
+                && booking.Status == "confirmed"
             )
             .Sum(booking => booking.PartySize);
         return Math.Max(0, activity.Capacity - bookedPlaces);
